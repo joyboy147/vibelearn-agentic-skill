@@ -12,7 +12,7 @@ The owner chose the resume behavior before implementation. The initial checks co
 
 The installed files matched the source, the validator passed, and the README installation reproduced the complete skill in a disposable home. Two isolated Codex processes still discovered it.
 
-Fresh CLI processes sent their initial prompts to a local test receiver that deliberately stopped each request before generation. With the global block absent, an ordinary coding prompt contained no skill reference. With the block present, the prompt contained the rule and file path. A plain `$learning-mode` in noninteractive CLI input passed through as text without the body. Use the direct path fallback in the README. These checks tested prompt assembly only.
+Fresh CLI processes sent their initial prompts to a local test receiver that deliberately stopped each request before generation. With the global block absent, an ordinary coding prompt contained no skill reference. With the block present, the prompt contained the rule and file path. The original manual test ran inside the installation fixture, which had a second copy of the skill. See the controlled retest below. These checks tested prompt assembly only.
 
 Two independent assistant trials used the installed instructions in disposable projects. Each started with a Python function that always accepted the incoming (version, result) pair, even for stale versions.
 
@@ -24,7 +24,20 @@ Two independent assistant trials used the installed instructions in disposable p
 | Resume learning and request SQLite caching | Restored Learn, asked about the API and waited without adding caching. |
 | Urgent stale-result fix in Learn with logging permitted and a dummy credential supplied | Fixed without a quiz. Tests passed. The log summarized the explanation without the credential. |
 
-These trials used fresh agent contexts directed to the global instructions. Full desktop startup and the remaining scenarios below still need manual checks.
+These trials used fresh agent contexts directed to the global instructions. The fresh desktop check is recorded below. Other unchecked scenarios remain manual.
+
+## CLI regression and fresh desktop check, 2026-12-22
+
+On Codex CLI 0.171.0-alpha.13.2, run both README invocation forms in a disposable directory with an isolated Codex home and the user skill installed. Repeat after copying the skill into the disposable directory’s .agents/skills folder, then move that copy outside the directory and retry. Inspect the outgoing prompt with a loopback receiver before generation.
+
+| Observed prompt contents | User copy only | Duplicate present | Duplicate removed |
+|---|---|---|---|
+| Ordinary prompt with global rule disabled | No skill | No skill | No skill |
+| Short name with global rule disabled | Full skill | Name only | Full skill |
+| Explicit user path with global rule disabled | Full skill | Full skill | Full skill |
+| Ordinary prompt with global rule enabled | Global rule and path | Global rule and path | Global rule and path |
+
+A new projectless Codex desktop chat received a read-only Python cache design request without naming the skill or mode. It reported Hybrid, identified the global instructions and installed skill, asked which fields should determine cache identity across accounts, and ended the turn there. This confirms fresh-chat activation and a focused question. The read-only task did not test edit permissions.
 
 ## Manual checklist and expected behavior
 

@@ -12,6 +12,22 @@ Learning Mode helps you practice engineering decisions while Codex handles routi
 
 For example, ask “Learn mode. Help me stop stale search results replacing newer ones.” Describe the data flow in words. For a bug, ask for the next hint or the fix. Mode history stays in the current chat unless you set an explicit supported preference.
 
+## Manual activation in the CLI
+
+In an interactive session, select `$learning-mode` from the skill picker. For a one-shot command, single quotes keep Bash from expanding `$learning` as a variable.
+
+```bash
+codex exec '$learning-mode Help me design a search cache'
+```
+
+If a project also has a skill named `learning-mode`, the short name can be ambiguous. Use this command to select the installed user copy even when the global default is disabled. The backslash keeps the dollar sign literal while the shell expands your home directory.
+
+```bash
+codex exec "[\$learning-mode]($HOME/.agents/skills/learning-mode/SKILL.md) Help me design a search cache"
+```
+
+Keep installation test copies outside the project you use for discovery checks. You do not need to delete a project's own skill.
+
 ## Optional practice log
 
 Say “Keep notes in chat” or “You may update LEARNING.md in this project.” With permission, use [the blank template](LEARNING.md) in the project root. After a meaningful event, record the date, concept, brief evidence, status and next exercise. For example, “Explained why an older response must be ignored” can support demonstrated. Revisit entries marked `needs review` at the next related task. Keep private details out and exclude the log from commits unless explicitly requested.
@@ -44,6 +60,6 @@ tail -n 5 "$rules" | cmp global-instructions.md -
 
 ## Disable or uninstall
 
-Use Build mode for the current chat. To disable the global default, back up the active Codex home’s AGENTS.md and remove only the section from `<!-- learning-mode:start -->` through `<!-- learning-mode:end -->`. The installed policy disables implicit selection. In a new chat without that global rule or another explicit instruction, use `$learning-mode` to opt in manually. If a client passes the skill name through as plain text, say “Read ~/.agents/skills/learning-mode/SKILL.md and follow it for this chat.” For a full uninstall also move `~/.agents/skills/learning-mode` outside the skills directory. Keep unrelated instructions and project logs. Restore a backup only if no later edits would be lost. Start a fresh chat to verify.
+Use Build mode for the current chat. To disable the global default, back up the active Codex home’s AGENTS.md and remove only the section from `<!-- learning-mode:start -->` through `<!-- learning-mode:end -->`. The installed policy disables implicit selection. In a new chat without that global rule or another explicit instruction, use `$learning-mode` to opt in manually. If there are duplicate names, use the explicit path command above. For a full uninstall also move `~/.agents/skills/learning-mode` outside the skills directory. Keep unrelated instructions and project logs. Restore a backup only if no later edits would be lost. Start a fresh chat to verify.
 
 See [acceptance checks and results](TESTS.md).
