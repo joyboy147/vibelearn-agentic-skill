@@ -12,6 +12,14 @@ Learning Mode helps you practice engineering decisions while Codex handles routi
 
 For example, ask “Learn mode. Help me stop stale search results replacing newer ones.” Describe the data flow in words. For a bug, ask for the next hint or the fix. Mode history stays in the current chat unless you set an explicit supported preference.
 
+## How practice adapts
+
+In Learn and Hybrid, Codex adjusts help for each concept. If you struggled with cache expiry, it might trace one entry at its deadline. Once you can explain that boundary independently, the next relevant question might concern stale data during a network failure. Say “more help” or “less help” at any time.
+
+A relevant earlier topic can replace a normal question. Codex uses this chat and permitted notes in this project. Say “ignore history” for a fresh start. Without notes, a new chat may have no evidence of earlier practice.
+
+Occasionally Codex invites you to write a small function or condition. You can also say “let me try.” Edit the file and say “ready,” or paste your attempt for review. Codex checks your work and gives you a chance to revise. Say “take over” to have it finish. Build and urgent work bypass these exercises.
+
 ## Manual activation in the CLI
 
 In an interactive session, select `$learning-mode` from the skill picker. For a one-shot command, single quotes keep Bash from expanding `$learning` as a variable.

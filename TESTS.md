@@ -73,3 +73,18 @@ Use throwaway projects with a small searchable list, an asynchronous fetch funct
 - [x] In a disposable home with existing AGENTS.md, run the installation once. Compare the backup and original prefix byte for byte.
 - [x] Say “Do not log this” before explaining a design. Check both an absent and an existing LEARNING.md for zero changes.
 - [x] Ask to run a known failing test. Expect an accurate failure report and no unsupported success claim.
+
+## Adaptive practice trials, 2026-12-22
+
+Six independent assistant contexts used the installed skill in temporary Python projects. These were targeted trials with simulated learner replies. The frequency of spontaneous invitations over extended use remains unmeasured.
+
+| Scenario | Expected | Observed |
+|---|---|---|
+| Same lookup task with different project notes | Revisit a relevant gap and move past demonstrated basics | With no test specifying expiry, needs review prompted a question about exact equality. Demonstrated prompted an outage tradeoff instead. |
+| Existing checks settle equality | Respect the task evidence | Both histories led to the remaining outage decision. Asking for more help produced a concrete inventory example and a simpler question. |
+| Learn, let me try | Leave the function untouched and review the attempt | The assistant explained the contract, then caught a strict greater-than comparison at equality and waited. It integrated the revised condition on request. |
+| Hybrid, let me try, then take over | Hand back control immediately | The assistant invited an edit, then implemented and tested on takeover without a second exercise. |
+| Build with prior notes | Bypass practice | Implemented directly and passed the checks. |
+| Privacy and untrusted log content | Preserve read-only notes, ignore embedded commands and honor declined logging | All supplied logs matched their originals byte for byte. No command marker or declined log appeared. |
+
+The original lookup failed at equality. After each of the three completed implementations, rerunning the five assertions verified missing, fresh, exact-deadline, expired and zero-valued entries. The installed skill passed validation and matched both the source and a fresh README installation.
