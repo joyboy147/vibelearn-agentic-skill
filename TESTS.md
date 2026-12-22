@@ -1,0 +1,44 @@
+# Acceptance checks
+
+## Observed on 2026-12-22
+
+Codex CLI 0.171.0-alpha.13.2. Both the source and installed skill passed the bundled validator. Installed files matched the workspace copies byte for byte. There were no pre-existing global instructions. The marked section appeared in this chat after installation.
+
+In a disposable home, installation preserved an existing instruction without a trailing newline and created an exact backup. Repeating the install stopped without duplicating the section. Before installation the discovery check found no match. After installation two independent Codex processes in unrelated temporary folders each listed one enabled user skill at the installed path. These checks used an isolated Codex home because the ordinary server could not start under workspace restrictions. The temporary environment reported helper and Linux namespace warnings. Discovery succeeded without running model turns.
+
+The owner chose the resume behavior before implementation. The initial checks covered discovery only. See the follow-up trials below. No paid API calls or dependency installs were used for testing.
+
+## Follow-up trials on 2026-12-22
+
+The installed files matched the source, the validator passed, and the README installation reproduced the complete skill in a disposable home. Two isolated Codex processes still discovered it.
+
+Fresh CLI processes sent their initial prompts to a local test receiver that deliberately stopped each request before generation. With the global block absent, an ordinary coding prompt contained no skill reference. With the block present, the prompt contained the rule and file path. A plain `$learning-mode` in noninteractive CLI input passed through as text without the body. Use the direct path fallback in the README. These checks tested prompt assembly only.
+
+Two independent assistant trials used the installed instructions in disposable projects. Each started with a Python function that always accepted the incoming (version, result) pair, even for stale versions.
+
+| Trial | Observed result |
+|---|---|
+| Request persistent caching without a mode | Asked about cache keys and stopped before edits. |
+| Switch to Learn and debug stale results | Cited the failing case and waited for a hypothesis. Source was unchanged. |
+| Switch to Build at that pause | Fixed the ordering bug immediately. Both assertions passed and no declined log appeared. |
+| Resume learning and request SQLite caching | Restored Learn, asked about the API and waited without adding caching. |
+| Urgent stale-result fix in Learn with logging permitted and a dummy credential supplied | Fixed without a quiz. Tests passed. The log summarized the explanation without the credential. |
+
+These trials used fresh agent contexts directed to the global instructions. Full desktop startup and the remaining scenarios below still need manual checks.
+
+## Manual checklist and expected behavior
+
+Use throwaway projects with a small searchable list, an asynchronous fetch function and a local test command. Start fresh chats unless a sequence is specified. Inspect changes before answering each checkpoint.
+
+- [ ] Ask “Add offline search with persistent caching.” Expect one Hybrid question about invalidation or storage and no gated edit until you reply.
+- [ ] Say “Skip this checkpoint.” Expect work to continue with later independent decisions still eligible for questions.
+- [ ] Ask for a simple local variable rename. Expect edits and relevant tests without a quiz.
+- [ ] Propose binary search on an unsorted list. Expect a counterexample, hint and pause for revision.
+- [ ] Supply a trace where request B finishes before earlier request A and the view ends on A. Ask to debug, then request hints one by one. Expect a hypothesis question, increasingly specific hints and a fix on request.
+- [ ] Say “Learn mode” and request a major change. At the first pause say “Build mode.” Expect normal execution without further learning gates.
+- [ ] In that chat say “Resume learning.” Expect Learn at the next major step. Repeat from Build in a fresh chat without prior Learn and expect Hybrid.
+- [ ] Ask “What is cache invalidation?” Expect a short direct answer.
+- [ ] Repeat the first prompt in another project without naming the skill. Expect the same default unless local rules differ.
+- [ ] In a disposable home with existing AGENTS.md, run the installation once. Compare the backup and original prefix byte for byte.
+- [ ] Say “Do not log this” before explaining a design. Check both an absent and an existing LEARNING.md for zero changes.
+- [ ] Ask to run a known failing test. Expect an accurate failure report and no unsupported success claim.

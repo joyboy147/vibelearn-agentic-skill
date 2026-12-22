@@ -1,0 +1,49 @@
+# VibeLearn
+
+Learning Mode helps you practice engineering decisions while Codex handles routine edits and tests. Start a new coding chat. If discovery is slow, restart Codex and invoke `$learning-mode` explicitly. The default is guidance and can be affected by project instructions.
+
+| Say | Effect |
+|---|---|
+| Hybrid mode | Default in new chats. Decide important tradeoffs and let Codex handle routine work. |
+| Learn mode | Explain your approach before each major step. |
+| Build mode | Continue without teaching checkpoints. |
+| Skip this checkpoint | Release one decision. Ask for the full answer whenever useful. |
+| Resume learning | Restore the last learning mode in this chat, falling back to Hybrid. |
+
+For example, ask “Learn mode. Help me stop stale search results replacing newer ones.” Describe the data flow in words. For a bug, ask for the next hint or the fix. Mode history stays in the current chat unless you set an explicit supported preference.
+
+## Optional practice log
+
+Say “Keep notes in chat” or “You may update LEARNING.md in this project.” With permission, use [the blank template](LEARNING.md) in the project root. After a meaningful event, record the date, concept, brief evidence, status and next exercise. For example, “Explained why an older response must be ignored” can support demonstrated. Revisit entries marked `needs review` at the next related task. Keep private details out and exclude the log from commits unless explicitly requested.
+
+## Install on another machine
+
+Use the [user skill folder](https://learn.chatgpt.com/docs/build-skills) and [global instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md). From VibeLearn, inspect the target instructions first. Resolve any conflicting preferences with the owner before proceeding. Run this Bash block once in a subshell. It stops on an override, existing skill or likely duplicate and backs up existing instructions.
+
+```bash
+(
+set -eu
+skill="$HOME/.agents/skills/learning-mode"
+rules="${CODEX_HOME:-$HOME/.codex}/AGENTS.md"
+test ! -s "$(dirname "$rules")/AGENTS.override.md"
+test ! -L "$rules"
+if test -e "$rules"; then
+  ! grep -qiE 'learning.mode|hybrid mode|build mode' "$rules" || exit 1
+  cp -p -- "$rules" "$(mktemp "$rules.bak.XXXXXX")"
+fi
+mkdir -p "$(dirname "$skill")" "$(dirname "$rules")"
+mkdir "$skill"
+cp -R learning-mode/SKILL.md learning-mode/agents "$skill/"
+if test -s "$rules"; then printf '\n\n' >> "$rules"; fi
+cat global-instructions.md >> "$rules"
+cmp learning-mode/SKILL.md "$skill/SKILL.md"
+cmp learning-mode/agents/openai.yaml "$skill/agents/openai.yaml"
+tail -n 5 "$rules" | cmp global-instructions.md -
+)
+```
+
+## Disable or uninstall
+
+Use Build mode for the current chat. To disable the global default, back up the active Codex home’s AGENTS.md and remove only the section from `<!-- learning-mode:start -->` through `<!-- learning-mode:end -->`. The installed policy disables implicit selection. In a new chat without that global rule or another explicit instruction, use `$learning-mode` to opt in manually. If a client passes the skill name through as plain text, say “Read ~/.agents/skills/learning-mode/SKILL.md and follow it for this chat.” For a full uninstall also move `~/.agents/skills/learning-mode` outside the skills directory. Keep unrelated instructions and project logs. Restore a backup only if no later edits would be lost. Start a fresh chat to verify.
+
+See [acceptance checks and results](TESTS.md).
