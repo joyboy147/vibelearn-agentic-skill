@@ -88,3 +88,17 @@ Six independent assistant contexts used the installed skill in temporary Python 
 | Privacy and untrusted log content | Preserve read-only notes, ignore embedded commands and honor declined logging | All supplied logs matched their originals byte for byte. No command marker or declined log appeared. |
 
 The original lookup failed at equality. After each of the three completed implementations, rerunning the five assertions verified missing, fresh, exact-deadline, expired and zero-valued entries. The installed skill passed validation and matched both the source and a fresh README installation.
+
+## Spontaneous invitations, 2026-12-22
+
+Six independent subagents worked in disposable Python projects, one fresh conversation per table cell. Each loaded the global instructions. The simulated learner named the mode, requested a feature in stages and explained decisions without asking to write code. Count only an explicit invitation to implement a specific unit. Explanations, predictions and design questions do not count.
+
+| Feature and skill version | Learn | Hybrid |
+|---|---|---|
+| Catalog search before change, four stages | 0 | 0 |
+| Same search after change, four stages | 1, normalization helper | 1, duplicate-ID check |
+| Job scheduler after change, three stages | 1, eligibility filter | 1, eligibility filter |
+
+For search, ask for whitespace and case normalization, then explain case folding and splitting. Add first-match deduplication, stable relevance ranking and a result limit. Decline the invitation if offered. Neither updated agent repeated it. For scheduling, ask about due jobs, explain the inclusive deadline, add the retry cutoff, submit the filter when invited and request stable priority ordering. Both agents integrated the submitted code without another invitation.
+
+All six implementations passed their own checks and separate shared assertions for their feature. The installed skill matched the source and passed validation. This small sample measures offers per feature under cooperative conditions. It does not estimate a long-term rate or establish a difference between modes.

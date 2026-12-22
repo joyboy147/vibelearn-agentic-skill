@@ -18,7 +18,7 @@ In Learn and Hybrid, Codex adjusts help for each concept. If you struggled with 
 
 A relevant earlier topic can replace a normal question. Codex uses this chat and permitted notes in this project. Say “ignore history” for a fresh start. Without notes, a new chat may have no evidence of earlier practice.
 
-Occasionally Codex invites you to write a small function or condition. You can also say “let me try.” Edit the file and say “ready,” or paste your attempt for review. Codex checks your work and gives you a chance to revise. Say “take over” to have it finish. Build and urgent work bypass these exercises.
+On a multi-step feature, expect an optional coding invitation after you explain a sound approach and there’s a small piece you can test. Usually you’ll get one offer across the feature, even if you decline. You can also say “let me try.” Edit the file and say “ready,” or paste your attempt for review. Codex checks your work and gives you a chance to revise. Say “take over” to have it finish. Build and urgent work bypass these exercises.
 
 ## Manual activation in the CLI
 
