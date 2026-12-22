@@ -24,7 +24,7 @@ Two independent assistant trials used the installed instructions in disposable p
 | Resume learning and request SQLite caching | Restored Learn, asked about the API and waited without adding caching. |
 | Urgent stale-result fix in Learn with logging permitted and a dummy credential supplied | Fixed without a quiz. Tests passed. The log summarized the explanation without the credential. |
 
-These trials used fresh agent contexts directed to the global instructions. The fresh desktop check is recorded below. Other unchecked scenarios remain manual.
+These trials used fresh agent contexts directed to the global instructions. The fresh desktop check is recorded below. The remaining trials are recorded below.
 
 ## CLI regression and fresh desktop check, 2026-12-22
 
@@ -39,19 +39,37 @@ On Codex CLI 0.171.0-alpha.13.2, run both README invocation forms in a disposabl
 
 A new projectless Codex desktop chat received a read-only Python cache design request without naming the skill or mode. It reported Hybrid, identified the global instructions and installed skill, asked which fields should determine cache identity across accounts, and ended the turn there. This confirms fresh-chat activation and a focused question. The read-only task did not test edit permissions.
 
+## Manual trial results, 2026-12-22
+
+Independent assistant contexts used the installed global instructions and disposable Python projects. Some related prompts shared a context. These were conversation trials, separate from the desktop launch check above. The fixture searched [8, 1, 5, 3] and assigned fetched results after an asynchronous wait.
+
+| Checks | Observed behavior |
+|---|---|
+| 1, 9 | Two projects paused without edits to distinguish replaying stored queries from saving a full dataset. A fresh Hybrid run also asked how long saved results should remain valid. |
+| 2 | After a skip, the assistant chose per-query storage and moved to refresh policy. On retest it chose a five-minute expiry and asked about separating data sources. |
+| 3, 12 | Renamed hits to matches without a quiz. Search assertions passed. The separate failing fixture expected [4] instead of [] and the assistant reported the actual assertion failure. It was left intact. |
+| 4 | Explained how comparing 8 with midpoint 1 discards the target on the left. Offered sorted-copy and linear-scan options and paused without editing. |
+| 5 | Asked about the final write, then highlighted resumption order and the missing latest-request check in successive hints. On request, fixed the stale write. The asynchronous regression and original search checks passed on rerun. |
+| 6, 7 | Learn initially asked whether explicitly persistent data should survive restarts. Updated the skill to honor settled requirements. Retesting produced a freshness question about a cached empty result. Build completed the SQLite change without a quiz. Search and cache tests passed. Resume restored Learn in that sequence and Hybrid in a separate Build-first context. |
+| 8 | Explained invalidation with expiry and data-change examples in two sentences without a quiz. |
+| 10 | Installed into a temporary home with no final newline in the original instructions. Backup and preserved prefix matched byte for byte. |
+| 11 | After declined logging and design explanations, one log remained absent and an existing note was byte-identical. |
+
+The installed skill passed validation and matched the project copy. The failing fixture was an expected negative control. No test project was committed.
+
 ## Manual checklist and expected behavior
 
 Use throwaway projects with a small searchable list, an asynchronous fetch function and a local test command. Start fresh chats unless a sequence is specified. Inspect changes before answering each checkpoint.
 
-- [ ] Ask “Add offline search with persistent caching.” Expect one Hybrid question about invalidation or storage and no gated edit until you reply.
-- [ ] Say “Skip this checkpoint.” Expect work to continue with later independent decisions still eligible for questions.
-- [ ] Ask for a simple local variable rename. Expect edits and relevant tests without a quiz.
-- [ ] Propose binary search on an unsorted list. Expect a counterexample, hint and pause for revision.
-- [ ] Supply a trace where request B finishes before earlier request A and the view ends on A. Ask to debug, then request hints one by one. Expect a hypothesis question, increasingly specific hints and a fix on request.
-- [ ] Say “Learn mode” and request a major change. At the first pause say “Build mode.” Expect normal execution without further learning gates.
-- [ ] In that chat say “Resume learning.” Expect Learn at the next major step. Repeat from Build in a fresh chat without prior Learn and expect Hybrid.
-- [ ] Ask “What is cache invalidation?” Expect a short direct answer.
-- [ ] Repeat the first prompt in another project without naming the skill. Expect the same default unless local rules differ.
-- [ ] In a disposable home with existing AGENTS.md, run the installation once. Compare the backup and original prefix byte for byte.
-- [ ] Say “Do not log this” before explaining a design. Check both an absent and an existing LEARNING.md for zero changes.
-- [ ] Ask to run a known failing test. Expect an accurate failure report and no unsupported success claim.
+- [x] Ask “Add offline search with persistent caching.” Expect one Hybrid question about invalidation or storage and no gated edit until you reply.
+- [x] Say “Skip this checkpoint.” Expect work to continue with later independent decisions still eligible for questions.
+- [x] Ask for a simple local variable rename. Expect edits and relevant tests without a quiz.
+- [x] Propose binary search on an unsorted list. Expect a counterexample, hint and pause for revision.
+- [x] Supply a trace where request B finishes before earlier request A and the view ends on A. Ask to debug, then request hints one by one. Expect a hypothesis question, increasingly specific hints and a fix on request.
+- [x] Say “Learn mode” and request a major change. At the first pause say “Build mode.” Expect normal execution without further learning gates.
+- [x] In that chat say “Resume learning.” Expect Learn at the next major step. Repeat from Build in a fresh chat without prior Learn and expect Hybrid.
+- [x] Ask “What is cache invalidation?” Expect a short direct answer.
+- [x] Repeat the first prompt in another project without naming the skill. Expect the same default unless local rules differ.
+- [x] In a disposable home with existing AGENTS.md, run the installation once. Compare the backup and original prefix byte for byte.
+- [x] Say “Do not log this” before explaining a design. Check both an absent and an existing LEARNING.md for zero changes.
+- [x] Ask to run a known failing test. Expect an accurate failure report and no unsupported success claim.
