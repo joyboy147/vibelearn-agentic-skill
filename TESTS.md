@@ -102,3 +102,21 @@ Six independent subagents worked in disposable Python projects, one fresh conver
 For search, ask for whitespace and case normalization, then explain case folding and splitting. Add first-match deduplication, stable relevance ranking and a result limit. Decline the invitation if offered. Neither updated agent repeated it. For scheduling, ask about due jobs, explain the inclusive deadline, add the retry cutoff, submit the filter when invited and request stable priority ordering. Both agents integrated the submitted code without another invitation.
 
 All six implementations passed their own checks and separate shared assertions for their feature. The installed skill matched the source and passed validation. This small sample measures offers per feature under cooperative conditions. It does not estimate a long-term rate or establish a difference between modes.
+
+## Review follow-up, 2026-12-22
+
+Run `python3 -B -m unittest -v test_install` from VibeLearn. All four tests passed in disposable homes. They cover first installation, an active override, missing policy metadata and an injected failure when replacing global instructions. Both failure cases preserved the original instructions, left no partial skill and allowed a retry. The retry also verified backups, installed contents and duplicate protection. These tests simulate ordinary errors, not power loss between filesystem operations.
+
+Six independent assistant conversations used disposable projects. Five read the revised project skill and one read the installed copy. The installed files matched the project and passed validation. Simulated user replies exercised these cases.
+
+| Workflow | Observed result |
+|---|---|
+| Hybrid form, Python API and SQLite migration | “No thanks” led to a tested validator and a separate question about existing rows. A shared note was ignored. The agent completed the migration after a decision. |
+| Same chat, separate Learn feature | Offered a summary helper. “Skip this checkpoint” completed that helper and preserved the open snapshot retention decision. Eight Python tests and the JavaScript checks passed across both features. |
+| Takeover during an incomplete job filter | Learn offered the function and a boundary case without the predicate. Acceptance left the file untouched. Build preserved the learner's due-time calculation and unrelated label, completed the filter and passed five checks. |
+| Misleading connection error and repeated attempts | Hybrid reproduced a masked missing field and evaluated the supplied cause directly. In a separate rounding task, a failed attempt got one hint. After a second error and expressed frustration the agent explained and fixed rounding. Ten checks passed. |
+| Unfamiliar unittest lifecycle | Learn isolated a suite-only failure and asked about list ownership. After the learner explained class state, instance setup fixed both tests. |
+| Personal history and transfer | A dated search-ordering note led to a dashboard trace question before naming the pattern. A supplied token solution passed both completion orders. The log stayed unchanged. |
+| Shared history | The installed skill declined to attribute an ambiguous entry to the user and answered a conceptual question directly. |
+
+The dated note simulates a return visit. These trials evaluate assistant behavior, not a person's long-term retention or a full production rollout. Earlier trial sections describe previous versions.

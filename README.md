@@ -5,7 +5,7 @@ Learning Mode helps you practice engineering decisions while Codex handles routi
 | Say | Effect |
 |---|---|
 | Hybrid mode | Default in new chats. Decide important tradeoffs and let Codex handle routine work. |
-| Learn mode | Explain your approach before each major step. |
+| Learn mode | Propose the design and try a meaningful function or test. |
 | Build mode | Continue without teaching checkpoints. |
 | Skip this checkpoint | Release one decision. Ask for the full answer whenever useful. |
 | Resume learning | Restore the last learning mode in this chat, falling back to Hybrid. |
@@ -16,9 +16,9 @@ For example, ask “Learn mode. Help me stop stale search results replacing newe
 
 In Learn and Hybrid, Codex adjusts help for each concept. If you struggled with cache expiry, it might trace one entry at its deadline. Once you can explain that boundary independently, the next relevant question might concern stale data during a network failure. Say “more help” or “less help” at any time.
 
-A relevant earlier topic can replace a normal question. Codex uses this chat and permitted notes in this project. Say “ignore history” for a fresh start. Without notes, a new chat may have no evidence of earlier practice.
+A relevant earlier topic can replace a normal question. Codex uses this chat and notes you identify as yours. In a shared project, ambiguous entries are ignored. When an idea reappears in a different feature, you can try applying it before Codex names the pattern. Say “ignore history” for a fresh start. Without notes, a new chat may have no evidence of earlier practice.
 
-On a multi-step feature, expect an optional coding invitation after you explain a sound approach and there’s a small piece you can test. Usually you’ll get one offer across the feature, even if you decline. You can also say “let me try.” Edit the file and say “ready,” or paste your attempt for review. Codex checks your work and gives you a chance to revise. Say “take over” to have it finish. Build and urgent work bypass these exercises.
+On a multi-step feature, expect an optional coding invitation after you explain a sound approach and there’s a small piece you can test. Usually you’ll get one offer across the feature, even if you decline. You can also say “let me try.” Edit the file and say “ready,” or paste your attempt for review. Codex checks your work and gives you a chance to revise. Say “no thanks” or “take over” to have Codex finish that unit while preserving your edits. Later open decisions still get their own checkpoint. Build and urgent work bypass these exercises.
 
 ## Manual activation in the CLI
 
@@ -42,29 +42,13 @@ Say “Keep notes in chat” or “You may update LEARNING.md in this project.�
 
 ## Install on another machine
 
-Use the [user skill folder](https://learn.chatgpt.com/docs/build-skills) and [global instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md). From VibeLearn, inspect the target instructions first. Resolve any conflicting preferences with the owner before proceeding. Run this Bash block once in a subshell. It stops on an override, existing skill or likely duplicate and backs up existing instructions.
+Use the [user skill folder](https://learn.chatgpt.com/docs/build-skills) and [global instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md). From VibeLearn, inspect the target instructions first. Resolve any conflicting preferences with the owner before proceeding. Run the following from VibeLearn with Python 3. The installer checks the source files, stages both changes, backs up existing instructions and rolls back the skill if publishing the instructions fails. It stops on an existing installation, conflicting mode instructions or a nonempty override.
 
 ```bash
-(
-set -eu
-skill="$HOME/.agents/skills/learning-mode"
-rules="${CODEX_HOME:-$HOME/.codex}/AGENTS.md"
-test ! -s "$(dirname "$rules")/AGENTS.override.md"
-test ! -L "$rules"
-if test -e "$rules"; then
-  ! grep -qiE 'learning.mode|hybrid mode|build mode' "$rules" || exit 1
-  cp -p -- "$rules" "$(mktemp "$rules.bak.XXXXXX")"
-fi
-mkdir -p "$(dirname "$skill")" "$(dirname "$rules")"
-mkdir "$skill"
-cp -R learning-mode/SKILL.md learning-mode/agents "$skill/"
-if test -s "$rules"; then printf '\n\n' >> "$rules"; fi
-cat global-instructions.md >> "$rules"
-cmp learning-mode/SKILL.md "$skill/SKILL.md"
-cmp learning-mode/agents/openai.yaml "$skill/agents/openai.yaml"
-tail -n 5 "$rules" | cmp global-instructions.md -
-)
+python3 install.py
 ```
+
+For a missing source file, restore it and rerun. If an older installation left partial files, inspect and back them up first. Move the incomplete skill out of the skills folder and remove only its marked instruction block before reinstalling.
 
 ## Disable or uninstall
 
