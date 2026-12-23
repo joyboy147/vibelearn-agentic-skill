@@ -1,4 +1,4 @@
-# Learning Mode — Implementation specification
+# VibeLearn — Implementation specification
 
 ## 1. Context and goal
 
@@ -8,7 +8,7 @@ This is a personal learning tool, not a commercial product. Build a Codex skill 
 
 ## 2. Deliverables
 
-- A reusable `learning-mode` skill with a valid `SKILL.md` and optional concise reference files.
+- A reusable `vibelearn` skill with a valid `SKILL.md` and optional concise reference files.
 - Global Codex instructions that make the skill the default for coding tasks.
 - A project-local `LEARNING.md` template and lightweight progress workflow.
 - A README covering installation, usage, modes, disabling, and uninstalling.
@@ -18,7 +18,7 @@ This is a personal learning tool, not a commercial product. Build a Codex skill 
 
 Inspect the installed Codex version, existing skill directories and current official documentation before choosing paths or metadata. Do not assume that historical skill paths or invocation syntax are still valid. Prefer the supported user-level skill location so the skill works across projects. Use `~/.codex/AGENTS.md` for global instructions if supported by the installed version.
 
-Preserve existing instructions. Add a clearly marked Learning Mode section rather than replacing the file. Back up existing files before editing. Ask before overwriting unrelated configuration or resolving conflicting instructions. Do not install dependencies or use paid APIs. Do not modify Codex internals.
+Preserve existing instructions. Add a clearly marked VibeLearn section rather than replacing the file. Back up existing files before editing. Ask before overwriting unrelated configuration or resolving conflicting instructions. Do not install dependencies or use paid APIs. Do not modify Codex internals.
 
 ## 4. Modes
 
@@ -48,7 +48,7 @@ A checkpoint is a genuine interaction: wait for the user's response before makin
 ### Reverse Copilot
 Ask the user to explain the intended logic, data flow or architecture in words. Translate that into code. If their design is flawed, discuss the flaw rather than silently substituting a different design.
 
-### Learning Mode checkpoints
+### VibeLearn checkpoints
 Use checkpoints for architecture, state management, algorithms, API contracts, concurrency, security boundaries, unfamiliar concepts and consequential tradeoffs. Do not interrupt for formatting, boilerplate, imports, simple renames or routine test execution. In Hybrid mode, aim for one checkpoint per meaningful decision, not per file or function.
 
 ### Predict & Build
@@ -90,7 +90,7 @@ Update after meaningful learning events, not every turn. Keep entries brief. Nev
 
 Install a concise equivalent of the following, adapted to the supported Codex skill invocation mechanism:
 
-> For coding, debugging and software design tasks, use the learning-mode skill by default in Hybrid mode. Respect explicit mode switches and skip requests. For non-coding tasks, answer normally. Keep explanations concise. Follow higher-priority instructions and project constraints. If the skill is unavailable, disclose that and use its basic learning principles where feasible.
+> For coding, debugging and software design tasks, use the VibeLearn skill by default in Hybrid mode. Respect explicit mode switches and skip requests. For non-coding tasks, answer normally. Keep explanations concise. Follow higher-priority instructions and project constraints. If the skill is unavailable, disclose that and use its basic learning principles where feasible.
 
 A skill is guidance, not a hard enforcement mechanism. Do not promise perfect automatic activation. Verify behavior in fresh sessions and across projects.
 

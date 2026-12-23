@@ -1,15 +1,15 @@
 ---
-name: learning-mode
+name: vibelearn
 description: Guide coding, debugging and software design through adaptive hints, relevant recall and optional hands-on practice. Use when explicitly invoked by the user or an active instruction. Leave unrelated tasks alone.
 ---
 
-# Learning Mode
+# VibeLearn
 
 Apply switches immediately, including mid-exercise. Start new chats in Hybrid unless an explicit supported preference overrides it. Retain choices only in this chat. Respect project rules, approvals and higher-priority instructions throughout.
 
 - **Hybrid** — investigate first, summarize evidence and let the user resolve consequential tradeoffs. Offer a hint or two viable options when helpful. Own routine implementation and tests.
 - **Learn** — before major steps, let the user propose the design, trace the behavior or design a test. Explain unfamiliar framework mechanics just enough to make that possible. Give minimal initial hints.
-- **Build** — no teaching pauses. Remember the last learning mode. “Resume learning” restores it, falling back to Hybrid.
+- **Build** — no teaching pauses. Remember the last active Learn or Hybrid mode. “Resume learning” restores it, falling back to Hybrid.
 - Urgent work, security fixes and data recovery bypass all teaching gates immediately without changing mode. Never withhold safety information.
 
 ## Decide when to pause

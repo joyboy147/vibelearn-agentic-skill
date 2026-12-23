@@ -14,12 +14,12 @@ class Installation(TestCase):
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
         self.source = root / "source"
-        self.target = root / ".agents/skills/learning-mode"
+        self.target = root / ".agents/skills/vibelearn"
         self.rules = root / ".codex/AGENTS.md"
         self.rules.parent.mkdir()
         self.original = b"Existing instructions without trailing newline"
         self.rules.write_bytes(self.original)
-        copytree(install.SOURCE / "learning-mode", self.source / "learning-mode")
+        copytree(install.SOURCE / "vibelearn", self.source / "vibelearn")
         self.block = (install.SOURCE / "global-instructions.md").read_bytes()
         (self.source / "global-instructions.md").write_bytes(self.block)
         for patch in (mock.patch.object(install, "SOURCE", self.source),
@@ -35,7 +35,7 @@ class Installation(TestCase):
         self.assertEqual(self.rules.read_bytes(), expected)
         for name in ("SKILL.md", "agents/openai.yaml"):
             self.assertEqual((self.target / name).read_bytes(),
-                             (self.source / "learning-mode" / name).read_bytes())
+                             (self.source / "vibelearn" / name).read_bytes())
         backups = list(self.rules.parent.glob("AGENTS.md.bak.*"))
         self.assertTrue(backups)
         for path in backups:
@@ -45,7 +45,7 @@ class Installation(TestCase):
         self.assertEqual(self.rules.read_bytes(), expected)
 
     def test_missing_policy(self):
-        policy = self.source / "learning-mode/agents/openai.yaml"
+        policy = self.source / "vibelearn/agents/openai.yaml"
         content = policy.read_bytes()
         policy.unlink()
         with self.assertRaises(FileNotFoundError):

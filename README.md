@@ -1,6 +1,6 @@
 # VibeLearn
 
-Learning Mode helps you practice engineering decisions while Codex handles routine edits and tests. Start a new coding chat. If discovery is slow, restart Codex and invoke `$learning-mode` explicitly. The default is guidance and can be affected by project instructions.
+VibeLearn is one skill with three modes. Learn guides your practice, Hybrid shares decisions, and Build skips teaching checkpoints. Start a new coding chat. If discovery is slow, restart Codex and invoke `$vibelearn` explicitly. The default is guidance and can be affected by project instructions.
 
 | Say | Effect |
 |---|---|
@@ -8,7 +8,7 @@ Learning Mode helps you practice engineering decisions while Codex handles routi
 | Learn mode | Propose the design and try a meaningful function or test. |
 | Build mode | Continue without teaching checkpoints. |
 | Skip this checkpoint | Release one decision. Ask for the full answer whenever useful. |
-| Resume learning | Restore the last learning mode in this chat, falling back to Hybrid. |
+| Resume learning | Restore the last active Learn or Hybrid mode in this chat, falling back to Hybrid. |
 
 For example, ask “Learn mode. Help me stop stale search results replacing newer ones.” Describe the data flow in words. For a bug, ask for the next hint or the fix. Mode history stays in the current chat unless you set an explicit supported preference.
 
@@ -22,16 +22,16 @@ On a multi-step feature, expect an optional coding invitation after you explain 
 
 ## Manual activation in the CLI
 
-In an interactive session, select `$learning-mode` from the skill picker. For a one-shot command, single quotes keep Bash from expanding `$learning` as a variable.
+In an interactive session, select `$vibelearn` from the skill picker. For a one-shot command, single quotes keep Bash from expanding `$vibelearn` as a variable.
 
 ```bash
-codex exec '$learning-mode Help me design a search cache'
+codex exec '$vibelearn Help me design a search cache'
 ```
 
-If a project also has a skill named `learning-mode`, the short name can be ambiguous. Use this command to select the installed user copy even when the global default is disabled. The backslash keeps the dollar sign literal while the shell expands your home directory.
+If a project also has a skill named `vibelearn`, the short name can be ambiguous. Use this command to select the installed user copy even when the global default is disabled. The backslash keeps the dollar sign literal while the shell expands your home directory.
 
 ```bash
-codex exec "[\$learning-mode]($HOME/.agents/skills/learning-mode/SKILL.md) Help me design a search cache"
+codex exec "[\$vibelearn]($HOME/.agents/skills/vibelearn/SKILL.md) Help me design a search cache"
 ```
 
 Keep installation test copies outside the project you use for discovery checks. You do not need to delete a project's own skill.
@@ -52,6 +52,6 @@ For a missing source file, restore it and rerun. If an older installation left p
 
 ## Disable or uninstall
 
-Use Build mode for the current chat. To disable the global default, back up the active Codex home’s AGENTS.md and remove only the section from `<!-- learning-mode:start -->` through `<!-- learning-mode:end -->`. The installed policy disables implicit selection. In a new chat without that global rule or another explicit instruction, use `$learning-mode` to opt in manually. If there are duplicate names, use the explicit path command above. For a full uninstall also move `~/.agents/skills/learning-mode` outside the skills directory. Keep unrelated instructions and project logs. Restore a backup only if no later edits would be lost. Start a fresh chat to verify.
+Use Build mode for the current chat. To disable the global default, back up the active Codex home’s AGENTS.md and remove only the section from `<!-- vibelearn:start -->` through `<!-- vibelearn:end -->`. The installed policy disables implicit selection. In a new chat without that global rule or another explicit instruction, use `$vibelearn` to opt in manually. If there are duplicate names, use the explicit path command above. For a full uninstall also move `~/.agents/skills/vibelearn` outside the skills directory. Keep unrelated instructions and project logs. Restore a backup only if no later edits would be lost. Start a fresh chat to verify.
 
 See [acceptance checks and results](TESTS.md).

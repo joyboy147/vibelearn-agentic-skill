@@ -120,3 +120,9 @@ Six independent assistant conversations used disposable projects. Five read the 
 | Shared history | The installed skill declined to attribute an ambiguous entry to the user and answered a conceptual question directly. |
 
 The dated note simulates a return visit. These trials evaluate assistant behavior, not a person's long-term retention or a full production rollout. Earlier trial sections describe previous versions.
+
+## VibeLearn rename, 2026-12-23
+
+Codex listed one enabled VibeLearn skill in each of three disposable directories. The installed files matched the repository. The validator and all four installer tests passed.
+
+Three independent assistant trials used the global instructions and a Python cache fixture. Learn asked for the expiry comparison and waited. With no mode specified, Hybrid asked for an outage policy and waited. Neither edited before the response. Build implemented the fix directly. After the decisions, all three passed checks for a missing entry, a fresh zero value, exact expiry and a later time.
