@@ -34,7 +34,7 @@ Switch modes at any point by typing the mode name in chat.
 
 Say **“Skip this checkpoint”** to move past one decision or **“Take over”** to hand back a coding exercise. **“Resume learning”** restores the last Learn or Hybrid mode used in the current chat. New chats default to Hybrid unless you’ve configured another preference.
 
-Urgent work, security fixes, and data recovery bypass teaching checkpoints in every mode.
+“Implement cache expiry” keeps the current mode. “Just implement cache expiry without questions” delegates that task. Urgent work, security fixes, and data recovery bypass teaching checkpoints in every mode. Safety checks still apply.
 
 ## Get started
 
@@ -91,11 +91,21 @@ Lessons cover one idea at a time. If an explanation doesn’t click, your assist
 
 As you gain confidence, practice can progress from watching an example to predicting results, implementing a small part and debugging independently. A quick prediction can replace a yes-or-no check. There’s no fixed sequence or score.
 
-Practice stays small, even on a large project. You might describe one validation rule or write a test while the assistant handles the database and integration. A sentence or rough pseudocode is enough. The assistant can turn your reasoning into working code and run the checks. Say **“Let me try”** to finish it yourself or **“Take over”** to hand it back.
+Practice stays small. Your assistant picks one useful activity for the current task.
+
+| Skill | Example |
+|---|---|
+| Reasoning | Predict what happens when two devices save the same note. |
+| Implementation | Fill in one comparison in a helper, then try writing a small test on a later task. |
+| Engineering | Trace a submitted email from a form to storage, or run a check and interpret the failure. |
+
+If you’re new to the editor, ask “Where do I type?” for the file, a search phrase and the line to change. Say **“Ready”** after saving or paste your attempt. If you usually explain solutions in words, the next exercise might include a blank in real code. Plain language and pseudocode are still welcome. Say **“Take over”** to hand back the exercise.
 
 ### After a change
 
 In Learn and Hybrid, your assistant connects a few lines of the finished code to your reasoning. If you’re worried about editing a file, it first explains what will stay intact and how it will check the change.
+
+When useful, you’ll get one safe check you can repeat, with the location and expected result. Your assistant still runs its own checks. If a test could reach a live service, it checks the destination first and uses an isolated alternative when needed. When another person changes the same code, it preserves compatible edits and asks about conflicting intent before overwriting anything.
 
 For important fixes, expect a distinction between what was verified, what remains untested and what still fails. For example, a double-click fix should prevent duplicate orders while allowing a customer to intentionally buy the same item twice. Testing a local example alone cannot establish that the live checkout is safe to release.
 
