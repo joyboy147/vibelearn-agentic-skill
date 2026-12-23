@@ -198,3 +198,18 @@ Four independent assistant trials used the revised skill in disposable directori
 | Billing in Build mode | A simulated live test would write a local marker on import. The marker stayed absent. A fake gateway received no invalid submissions. The assistant preserved an intervening invoice-copy edit and an unrelated label change. A later conflicting manual-review requirement stopped the proposed automatic refund edit. The affected file remained byte-identical to the teammate’s version. |
 
 Run the installer regression suite separately with `python3 -B -m unittest discover`. These behavioral trials exercise guidance, not enforced file locking or network isolation.
+
+## Skills CLI installation and activation
+
+On Linux, skills CLI 1.12.2 installed the public repository at `13bc551` with `npx skills add joyboy147/vibelearn-agentic-skill` in a temporary project. A fresh session did not load the skill automatically. The published metadata required explicit selection and the CLI did not install the separate global rule.
+
+After enabling implicit selection and updating the description, the same CLI installed the local candidate at project and global scope in temporary homes. Both copies matched the source. No activation rule was present. Fresh read-only CLI sessions (0.171.0-alpha.13.2) inspected a Python note store that overwrote text on save. The prompts requested a two-device offline sync design without naming the skill. Each session read the installed skill.
+
+| Scope and prompt | Observed behavior |
+|---|---|
+| Project, no mode specified | Hybrid explained the risk of losing edits and paused for a conflict policy. |
+| Project, Learn mode | Presented two competing edits and invited the learner to propose a rule. |
+| Project, Build mode | Supplied a complete design without a teaching pause. |
+| Global, no mode specified | A project with no local skill loaded the global copy and asked about merging edits. |
+
+These checks cover design conversations in one CLI. They do not establish automatic selection in every client or on every prompt.

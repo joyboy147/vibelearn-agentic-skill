@@ -44,7 +44,25 @@ Say **“Skip this checkpoint”** to move past one decision or **“Take over�
 
 ## Get started
 
-The [installer](install.py) uses Python 3.9 or newer and the standard library. Run it from the repository root. On Windows, use `py -3` in place of `python3` if needed.
+### Install with the skills CLI
+
+From your project folder, run this command with Node.js and `npx` available.
+
+```bash
+npx skills add joyboy147/vibelearn-agentic-skill
+```
+
+Choose your assistant if prompted. To use VibeLearn across projects, add `-g` to the command. Choose one installation scope to avoid duplicate copies.
+
+Open a fresh chat and describe a real coding task. For example, ask how to sync offline edits in a notes app. In **Hybrid**, expect your assistant to investigate and pause for a meaningful decision. Routine changes can go straight through.
+
+The [skills CLI](https://github.com/vercel-labs/skills) installs the skill without changing your assistant’s global instructions. Automatic selection depends on your assistant and its settings. If it misses a request, select **vibelearn** in the skill picker or type `$vibelearn` where supported. If the skill is missing, check that you opened the project where you installed it.
+
+### Alternative Python installer
+
+Use this option if you want an explicit activation rule or your assistant reads instructions from a Markdown file. Choose one installation method per assistant. If switching methods, [remove the previous installation](#disable-or-uninstall) first.
+
+The [Python installer](install.py) uses Python 3.9 or newer and the standard library. Run it from the repository root. On Windows, use `py -3` in place of `python3` if needed.
 
 ```bash
 python3 install.py
@@ -54,10 +72,8 @@ python3 install.py
 2. Supply a project folder or Markdown file if prompted.
 3. Review the paths and type `y` to install. Press Enter to cancel.
 
-Open a fresh chat in your assistant and describe a change you want to make. In Hybrid, expect a pause when there’s a meaningful choice. Routine edits can go straight through.
-
 <details>
-<summary>Supported assistants, installation options and troubleshooting</summary>
+<summary>Python installer destinations, options and troubleshooting</summary>
 
 Detection checks commands on your search path and common configuration folders. A folder can remain after an uninstall, and desktop apps may be missed. You can choose any listed destination. Nothing is preselected.
 
@@ -111,10 +127,16 @@ When a later change calls for the same idea, your assistant can give you room to
 
 Switch to **Build mode** to skip teaching checkpoints in the current chat. For a persistent change, remove VibeLearn from the custom instructions or skill settings where you enabled it.
 
-Back up the affected files before removing a persistent installation.
+**Skills CLI** — Run `npx skills remove vibelearn` in the original project, or `npx skills remove vibelearn -g` for a global install.
+
+**Python installer** — Back up the affected files before removing the installation.
 
 - **Instruction files** — remove only the section from `<!-- vibelearn:start -->` through `<!-- vibelearn:end -->`. Leave other instructions intact.
-- **Native skill** — remove the marked activation rule to keep manual access, or also move `~/.agents/skills/vibelearn/` outside the skills directory to uninstall it.
+- **Native skill** — remove the marked activation rule and move `~/.agents/skills/vibelearn/` outside the skills directory to uninstall it.
 - **Cursor** — move the generated `.cursor/rules/vibelearn.mdc` out of the rules folder after checking for later edits.
 
 Keep your learning log. Restore a backup only if it will not overwrite later changes. See [test scenarios and results](TESTS.md) for verification details and limitations.
+
+## License
+
+VibeLearn is available under the [MIT License](LICENSE).

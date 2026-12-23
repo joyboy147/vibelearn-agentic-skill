@@ -49,6 +49,14 @@ class Installation(TestCase):
             install.main(["--target", "codex"])
         self.assertEqual(self.rules.read_bytes(), expected)
 
+    def test_explicit_only_policy_rejected(self):
+        policy = self.source / "vibelearn/agents/openai.yaml"
+        policy.write_text("policy:\n  allow_implicit_invocation: false\n")
+        with self.assertRaisesRegex(ValueError, "activation policy"):
+            install.main(["--target", "codex"])
+        self.assertFalse(self.target.exists())
+        self.assertEqual(self.rules.read_bytes(), self.original)
+
     def test_missing_policy(self):
         policy = self.source / "vibelearn/agents/openai.yaml"
         content = policy.read_bytes()

@@ -84,7 +84,7 @@ def plan(keys, project=None, custom=None):
                 raise ValueError("Review AGENTS.override.md before installing.")
             policy = (source / "agents/openai.yaml").read_bytes()
             block = (SOURCE / "global-instructions.md").read_bytes()
-            if b"allow_implicit_invocation: false" not in policy or not block.rstrip().endswith(END):
+            if b"allow_implicit_invocation: true" not in policy or not block.rstrip().endswith(END):
                 raise ValueError("Incomplete activation policy or instructions.")
             add(folder / "SKILL.md", skill, False)
             add(folder / "agents/openai.yaml", policy, False)

@@ -3,4 +3,4 @@ interface:
   short_description: "Practice coding in Learn, Hybrid or Build mode"
 
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

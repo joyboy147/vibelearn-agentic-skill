@@ -1,6 +1,6 @@
 ---
 name: vibelearn
-description: Guide coding, debugging and software design through adaptive hints, relevant recall and optional hands-on practice. Use when explicitly invoked by the user or an active instruction. Leave unrelated tasks alone.
+description: Use for coding, debugging, code review and software design, including ordinary project requests without a mode name. Guide learning while building with AI in Hybrid, Learn or Build mode. Skip unrelated tasks.
 ---
 
 # VibeLearn
