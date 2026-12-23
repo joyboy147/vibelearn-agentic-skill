@@ -4,21 +4,21 @@
 
 AI-assisted coding lets developers ship projects without necessarily understanding them. The owner has experienced this personally: AI implements features while the owner disengages. The goal is to preserve the speed of AI coding while developing independent engineering, debugging and reasoning skills.
 
-This is a personal learning tool, not a commercial product. Build a Codex skill first, not an app, extension, backend or new coding agent. The owner knows C++ and Python and can solve DSA problems, but wants to improve at larger projects. Do not assume expertise in unfamiliar frameworks.
+This is a personal learning tool, not a commercial product. Keep the core guidance in a reusable Markdown skill for AI coding assistants. Isolate platform-specific setup from the teaching workflow. The owner knows C++ and Python and can solve DSA problems, but wants to improve at larger projects. Do not assume expertise in unfamiliar frameworks.
 
 ## 2. Deliverables
 
 - A reusable `vibelearn` skill with a valid `SKILL.md` and optional concise reference files.
-- Global Codex instructions that make the skill the default for coding tasks.
+- User-level instructions that make the skill the default for coding tasks.
 - A project-local `LEARNING.md` template and lightweight progress workflow.
 - A README covering installation, usage, modes, disabling, and uninstalling.
 - Behavioral test scenarios and a manual acceptance checklist.
 
 ## 3. Setup and compatibility
 
-Inspect the installed Codex version, existing skill directories and current official documentation before choosing paths or metadata. Do not assume that historical skill paths or invocation syntax are still valid. Prefer the supported user-level skill location so the skill works across projects. Use `~/.codex/AGENTS.md` for global instructions if supported by the installed version.
+Check the target assistant’s version, supported instruction formats and current documentation before choosing paths or activation syntax. Prefer user-level installation for cross-project use when supported. If the assistant supports only custom instructions, explain how to apply the Markdown guidance manually. Verify each integration separately.
 
-Preserve existing instructions. Add a clearly marked VibeLearn section rather than replacing the file. Back up existing files before editing. Ask before overwriting unrelated configuration or resolving conflicting instructions. Do not install dependencies or use paid APIs. Do not modify Codex internals.
+Preserve existing instructions. Add a clearly marked VibeLearn section rather than replacing the file. Back up existing files before editing. Ask before overwriting unrelated configuration or resolving conflicting instructions. Do not install dependencies or use paid APIs. Do not modify the assistant’s internals.
 
 ## 4. Modes
 
@@ -88,7 +88,7 @@ Update after meaningful learning events, not every turn. Keep entries brief. Nev
 
 ## 9. Global instruction intent
 
-Install a concise equivalent of the following, adapted to the supported Codex skill invocation mechanism:
+Install a concise equivalent of the following, adapted to the target assistant’s activation syntax.
 
 > For coding, debugging and software design tasks, use the VibeLearn skill by default in Hybrid mode. Respect explicit mode switches and skip requests. For non-coding tasks, answer normally. Keep explanations concise. Follow higher-priority instructions and project constraints. If the skill is unavailable, disclose that and use its basic learning principles where feasible.
 
@@ -101,13 +101,15 @@ Do not build a standalone app, browser extension, dashboard, account system, tel
 ## 11. Implementation phases
 
 ### Phase A — Inspect and plan
-Inspect Codex version, supported skill conventions, existing instructions and writable locations. Present a concise plan and identify any permission requirements. Ask before conflicting or destructive edits.
+Inspect the assistant’s version, supported skill conventions, existing instructions and writable locations. Present a concise plan and identify any permission requirements. Ask before conflicting or destructive edits.
 
 ### Phase B — Build the skill
 Create a minimal skill with descriptive metadata, mode selection, checkpoint policy, hint ladder, logging rules and examples. Keep `SKILL.md` concise; move longer examples into reference files if needed. Use plain Markdown unless a supported format requires otherwise. No scripts are needed unless a concrete requirement justifies them.
 
 ### Phase C — Install and configure
-Install at the supported global location, preserve existing configuration and add the default activation rule. If sandbox permissions prevent installation, provide exact commands for the owner to run instead of claiming success.
+Detect likely assistants from executable names and configuration folders. Let the user select one or more destinations. Never install based on detection alone. Show the planned paths before interactive confirmation and provide a read-only preview for scripted use.
+
+Use the same Markdown guidance for every integration. Keep native skill metadata specific to assistants that support it. Require an explicit project folder for project rules and a file path for custom Markdown. Validate the full selection, preserve existing instructions, back up changed files and roll back earlier writes on failure. If sandbox permissions prevent installation, provide exact commands for the owner to run instead of claiming success.
 
 ### Phase D — Test
 Use a disposable test project or read-only scenarios. Verify the following:
@@ -122,7 +124,7 @@ Use a disposable test project or read-only scenarios. Verify the following:
 | User says resume learning | Returns to Hybrid or explicitly selected mode. |
 | User asks a conceptual question | Answers directly and concisely. |
 | New unrelated project | Global default applies if supported. |
-| Existing AGENTS.md | Existing content remains intact. |
+| Existing user instructions | Existing content remains intact. |
 | User declines logging | No learning file is created or updated. |
 | Tests fail | Reports actual failure; never claims success without evidence. |
 
@@ -135,6 +137,6 @@ Report installed paths, changed files, test results, known limitations, activati
 
 The skill is installed or installation instructions are verified; existing configuration is preserved; Hybrid is the intended default; mode switches work in tested scenarios; meaningful checkpoints wait for user input; routine work remains fast; logging is optional; no unnecessary dependencies are added; and limitations are documented honestly.
 
-## 13. First instruction to Codex
+## 13. Initial implementation request
 
 Implement this specification in phases. Start by inspecting the local environment and supported skill conventions. Keep the solution minimal and reusable. Apply the learning principles to this implementation too: involve the owner in meaningful decisions, but do not ask them to perform routine setup manually unless permissions require it.

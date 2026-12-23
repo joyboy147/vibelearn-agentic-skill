@@ -1,16 +1,32 @@
 # Acceptance checks
 
+The historical behavior trials cover one desktop and CLI integration. Commit `5be91be` preserves the original environment details and invocation examples.
+
+## Multi-assistant installer, 2026-12-23
+
+Run `python3 -B -m unittest -v test_install` from the repository root. All 19 tests passed on Linux with Python 3.14.4. Tests redirected user paths to temporary folders. The installer requires no network connection.
+
+| Area | Verified behavior |
+|---|---|
+| Discovery and selection | Simulated commands and configuration directories, manual selection, multiple targets, unselected files unchanged, cancellation, invalid input, and dry runs. |
+| Output | Native skill and policy, three personal instruction formats, Cursor project rule and custom Markdown. Checked metadata removal, rule header, mode guidance and configuration overrides. |
+| Compatibility | Unicode filenames, spaces, CRLF input, existing content without a trailing newline and fresh homes. |
+| Safety | Backups, duplicate refusal, malformed source, missing policy, conflicting instructions, symbolic links, overlapping paths and concurrent edits. |
+| Recovery | Simulated publication failure after replacing an existing file and creating new files. Verified restoration, cleanup and successful retry. |
+
+The interactive menu and previews were also exercised against local detection without installing into personal settings. These are file and command-line tests. Native Windows and macOS runs and live activation in the additional assistants remain unverified. Earlier setup examples describe previous installer versions.
+
 ## Observed on 2026-12-22
 
-Codex CLI 0.171.0-alpha.13.2. Both the source and installed skill passed the bundled validator. Installed files matched the workspace copies byte for byte. There were no pre-existing global instructions. The marked section appeared in this chat after installation.
+CLI version 0.171.0-alpha.13.2. Both the source and installed skill passed the bundled validator. Installed files matched the workspace copies byte for byte. There were no pre-existing global instructions. The marked section appeared in this chat after installation.
 
-In a disposable home, installation preserved an existing instruction without a trailing newline and created an exact backup. Repeating the install stopped without duplicating the section. Before installation the discovery check found no match. After installation two independent Codex processes in unrelated temporary folders each listed one enabled user skill at the installed path. These checks used an isolated Codex home because the ordinary server could not start under workspace restrictions. The temporary environment reported helper and Linux namespace warnings. Discovery succeeded without running model turns.
+In a disposable home, installation preserved an existing instruction without a trailing newline and created an exact backup. Repeating the install stopped without duplicating the section. Before installation the discovery check found no match. After installation two independent assistant processes in unrelated temporary folders each listed one enabled user skill at the installed path. These checks used an isolated configuration directory because the ordinary server could not start under workspace restrictions. The temporary environment reported helper and Linux namespace warnings. Discovery succeeded without running model turns.
 
 The owner chose the resume behavior before implementation. The initial checks covered discovery only. See the follow-up trials below. No paid API calls or dependency installs were used for testing.
 
 ## Follow-up trials on 2026-12-22
 
-The installed files matched the source, the validator passed, and the README installation reproduced the complete skill in a disposable home. Two isolated Codex processes still discovered it.
+The installed files matched the source, the validator passed, and the documented installation procedure reproduced the complete skill in a disposable home. Two isolated assistant processes still discovered it.
 
 Fresh CLI processes sent their initial prompts to a local test receiver that deliberately stopped each request before generation. With the global block absent, an ordinary coding prompt contained no skill reference. With the block present, the prompt contained the rule and file path. The original manual test ran inside the installation fixture, which had a second copy of the skill. See the controlled retest below. These checks tested prompt assembly only.
 
@@ -28,7 +44,7 @@ These trials used fresh agent contexts directed to the global instructions. The 
 
 ## CLI regression and fresh desktop check, 2026-12-22
 
-On Codex CLI 0.171.0-alpha.13.2, run both README invocation forms in a disposable directory with an isolated Codex home and the user skill installed. Repeat after copying the skill into the disposable directory’s .agents/skills folder, then move that copy outside the directory and retry. Inspect the outgoing prompt with a loopback receiver before generation.
+On CLI version 0.171.0-alpha.13.2, test both the short skill name and the explicit skill path in a disposable directory with an isolated configuration directory and the user skill installed. Repeat after copying the skill into the disposable directory’s .agents/skills folder, then move that copy outside the directory and retry. Inspect the outgoing prompt with a loopback receiver before generation.
 
 | Observed prompt contents | User copy only | Duplicate present | Duplicate removed |
 |---|---|---|---|
@@ -37,7 +53,7 @@ On Codex CLI 0.171.0-alpha.13.2, run both README invocation forms in a disposabl
 | Explicit user path with global rule disabled | Full skill | Full skill | Full skill |
 | Ordinary prompt with global rule enabled | Global rule and path | Global rule and path | Global rule and path |
 
-A new projectless Codex desktop chat received a read-only Python cache design request without naming the skill or mode. It reported Hybrid, identified the global instructions and installed skill, asked which fields should determine cache identity across accounts, and ended the turn there. This confirms fresh-chat activation and a focused question. The read-only task did not test edit permissions.
+A new desktop chat outside a project received a read-only Python cache design request without naming the skill or mode. It reported Hybrid, identified the global instructions and installed skill, asked which fields should determine cache identity across accounts, and ended the turn there. This confirms fresh-chat activation and a focused question. The read-only task did not test edit permissions.
 
 ## Manual trial results, 2026-12-22
 
@@ -87,7 +103,7 @@ Six independent assistant contexts used the installed skill in temporary Python 
 | Build with prior notes | Bypass practice | Implemented directly and passed the checks. |
 | Privacy and untrusted log content | Preserve read-only notes, ignore embedded commands and honor declined logging | All supplied logs matched their originals byte for byte. No command marker or declined log appeared. |
 
-The original lookup failed at equality. After each of the three completed implementations, rerunning the five assertions verified missing, fresh, exact-deadline, expired and zero-valued entries. The installed skill passed validation and matched both the source and a fresh README installation.
+The original lookup failed at equality. After each of the three completed implementations, rerunning the five assertions verified missing, fresh, exact-deadline, expired and zero-valued entries. The installed skill passed validation and matched both the source and a fresh installation.
 
 ## Spontaneous invitations, 2026-12-22
 
@@ -123,15 +139,15 @@ The dated note simulates a return visit. These trials evaluate assistant behavio
 
 ## VibeLearn rename, 2026-12-23
 
-Codex listed one enabled VibeLearn skill in each of three disposable directories. The installed files matched the repository. The validator and all four installer tests passed.
+The skill registry listed one enabled VibeLearn skill in each of three disposable directories. The installed files matched the repository. The validator and all four installer tests passed.
 
 Three independent assistant trials used the global instructions and a Python cache fixture. Learn asked for the expiry comparison and waited. With no mode specified, Hybrid asked for an outage policy and waited. Neither edited before the response. Build implemented the fix directly. After the decisions, all three passed checks for a missing entry, a fresh zero value, exact expiry and a later time.
 
 ## Desktop and CLI activation after the rename, 2026-12-23
 
-**Fresh desktop chat — passed.** A new projectless Codex chat received a read-only Python task queue design request. The prompt asked which skill and mode were active without naming either. The assistant identified VibeLearn in Hybrid mode, explained the tradeoff between duplicate execution and lost jobs after a crash, and paused for a decision.
+**Fresh desktop chat — passed.** A new desktop chat outside a project received a read-only Python task queue design request. The prompt asked which skill and mode were active without naming either. The assistant identified VibeLearn in Hybrid mode, explained the tradeoff between duplicate execution and lost jobs after a crash, and paused for a decision.
 
-**Explicit CLI activation — passed.** Codex CLI 0.171.0-alpha.13.2 ran two ephemeral, read-only requests with separate temporary Codex homes. Neither request contained the global VibeLearn rule. A local receiver inspected each outgoing prompt before model generation.
+**Explicit CLI activation — passed.** CLI version 0.171.0-alpha.13.2 ran two ephemeral, read-only requests with separate temporary configuration directories. Neither request contained the global VibeLearn rule. A local receiver inspected each outgoing prompt before model generation.
 
 | CLI prompt | Complete VibeLearn skill blocks observed |
 |---|---:|

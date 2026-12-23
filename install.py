@@ -1,65 +1,196 @@
-"""Install the bundled skill and default instructions without replacing a skill."""
+"""Install VibeLearn only for explicitly selected coding assistants."""
+import argparse
 import os
+import shutil
+import sys
+from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkstemp
 
 SOURCE = Path(__file__).resolve().parent
+TOOLS = {
+    "codex": ("Codex", ("codex",)),
+    "claude": ("Claude Code", ("claude",)),
+    "cursor": ("Cursor (project rule)", ("cursor", "cursor-agent")),
+    "copilot": ("GitHub Copilot CLI", ("copilot",)),
+    "gemini": ("Gemini CLI", ("gemini",)),
+    "custom": ("Custom Markdown file", ()),
+}
+START, END = b"<!-- vibelearn:start -->", b"<!-- vibelearn:end -->"
 
 
-def install():
-    skills = Path.home() / ".agents/skills"
-    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
-    target = skills / "vibelearn"
-    rules = home / "AGENTS.md"
-    override = home / "AGENTS.override.md"
-    if target.exists() or target.is_symlink():
-        raise SystemExit(f"Already present: {target}. Review it before updating.")
-    if rules.is_symlink() or (override.exists() and override.stat().st_size):
-        raise SystemExit("Review the global instruction link or override first.")
-    original = rules.read_bytes() if rules.exists() else None
-    prior = original or b""
-    if any(key in prior.lower() for key in (b"vibelearn", b"hybrid mode", b"build mode")):
-        raise SystemExit("Review existing mode instructions first.")
-    block = (SOURCE / "global-instructions.md").read_bytes()
-    if not (block.startswith(b"<!-- vibelearn:start -->") and
-            block.rstrip().endswith(b"<!-- vibelearn:end -->")):
-        raise SystemExit("Incomplete global instructions.")
-    files = {name: (SOURCE / "vibelearn" / name).read_bytes()
-             for name in ("SKILL.md", "agents/openai.yaml")}
-    if (b"name: vibelearn" not in files["SKILL.md"] or
-            b"allow_implicit_invocation: false" not in files["agents/openai.yaml"]):
-        raise SystemExit("Incomplete skill or activation policy.")
+def config(key):
+    env = {"codex": "CODEX_HOME", "claude": "CLAUDE_CONFIG_DIR"}.get(key)
+    if env and os.environ.get(env):
+        return Path(os.environ[env]).expanduser().absolute()
+    return Path.home() / ("." + key)
 
-    skills.mkdir(parents=True, exist_ok=True)
-    home.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=skills) as staging, TemporaryDirectory(dir=home) as config:
-        folder = Path(staging) / "vibelearn"
-        (folder / "agents").mkdir(parents=True)
-        for name, data in files.items():
-            (folder / name).write_bytes(data)
-            if (folder / name).read_bytes() != data:
-                raise OSError(f"Failed staging {name}")
-        pending = Path(config) / "AGENTS.md"
-        pending.write_bytes(prior + (b"\n\n" if prior else b"") + block)
-        pending.chmod(0o600 if original is None else rules.stat().st_mode & 0o777)
-        if original is not None:
-            fd, backup = mkstemp(dir=home, prefix="AGENTS.md.bak.")
-            with os.fdopen(fd, "wb") as stream:
-                stream.write(original)
-            print("Backup:", backup)
-        if rules.is_symlink() or (rules.read_bytes() if rules.exists() else None) != original:
-            raise SystemExit("Global instructions changed during installation.")
-        if target.exists() or target.is_symlink():
-            raise SystemExit("Skill appeared during installation.")
-        folder.rename(target)
-        try:
-            pending.replace(rules)
-        except BaseException:
-            if pending.exists():
-                target.rename(folder)
-            raise
-    print("Installed:", target, rules)
+
+def menu():
+    print("VibeLearn - select one or more destinations")
+    for index, (key, (label, commands)) in enumerate(TOOLS.items(), 1):
+        detected = commands and (config(key).is_dir() or any(map(shutil.which, commands)))
+        print(f"{index}. {label} [{key}]" + (" (detected)" if detected else ""))
+
+
+def read_target(path):
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError(f"Expected a regular file: {path}")
+    return path.read_bytes() if path.exists() else None
+
+
+def plan(keys, project=None, custom=None):
+    source = SOURCE / "vibelearn"
+    skill = (source / "SKILL.md").read_bytes()
+    header, sep, body = skill.replace(b"\r\n", b"\n").partition(b"\n---\n")
+    skill.decode("utf-8")
+    if not sep or b"name: vibelearn" not in header.splitlines() or not body.strip().startswith(b"# VibeLearn\n"):
+        raise ValueError("Incomplete skill.")
+    guidance = (START + b"\n" + body.strip() + b"\n" + END + b"\n").replace(
+        b"# VibeLearn\n", b"# VibeLearn\n\nApply this guidance to coding, debugging and software design. "
+        b"Answer unrelated requests normally.\n", 1)
+    changes = {}
+    destinations = set()
+
+    def add(path, block, append=True):
+        path = path.expanduser().absolute()
+        if path.parent.resolve() / path.name in (source / "SKILL.md", SOURCE / "global-instructions.md"):
+            raise ValueError("Choose a destination outside the bundled instructions.")
+        if append and not block.startswith(START):
+            raise ValueError("Missing instruction marker.")
+        resolved = path.parent.resolve() / path.name
+        if resolved in destinations:
+            raise ValueError(f"Overlapping destinations: {path}")
+        destinations.add(resolved)
+        old = read_target(path)
+        if old is not None:
+            if not append:
+                raise ValueError(f"Already present: {path}")
+            old.decode("utf-8")
+            if b"\0" in old or any(k in old.lower() for k in (b"vibelearn", b"hybrid mode", b"build mode")):
+                raise ValueError(f"Review existing content before installing: {path}")
+            if b"\r\n" in old:
+                block = block.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+        separator = b"\r\n\r\n" if old and b"\r\n" in old else b"\n\n"
+        changes[path] = (old, (old + separator if old else b"") + block)
+
+    for key in keys:
+        if key == "codex":
+            home = config(key)
+            folder = Path.home() / ".agents/skills/vibelearn"
+            if folder.exists() or folder.is_symlink():
+                raise ValueError(f"Skill already present: {folder}")
+            if read_target(home / "AGENTS.override.md"):
+                raise ValueError("Review AGENTS.override.md before installing.")
+            policy = (source / "agents/openai.yaml").read_bytes()
+            block = (SOURCE / "global-instructions.md").read_bytes()
+            if b"allow_implicit_invocation: false" not in policy or not block.rstrip().endswith(END):
+                raise ValueError("Incomplete activation policy or instructions.")
+            add(folder / "SKILL.md", skill, False)
+            add(folder / "agents/openai.yaml", policy, False)
+            add(home / "AGENTS.md", block)
+        elif key == "cursor":
+            if not project or not Path(project).expanduser().is_dir():
+                raise ValueError("Cursor requires an existing --project directory.")
+            root = Path(project).expanduser().resolve()
+            path = root / ".cursor/rules/vibelearn.mdc"
+            if root not in path.resolve().parents:
+                raise ValueError("Cursor rules directory points outside the project.")
+            add(path, b"---\ndescription: VibeLearn coding guidance\nalwaysApply: true\n---\n" + guidance, False)
+        elif key == "custom":
+            if not custom or Path(custom).suffix.lower() != ".md":
+                raise ValueError("Custom installation requires --instructions PATH.md")
+            add(Path(custom), guidance)
+        else:
+            filename = {"claude": "CLAUDE.md", "gemini": "GEMINI.md",
+                        "copilot": "copilot-instructions.md"}[key]
+            add(config(key) / filename, guidance)
+    return changes
+
+
+def remove_empty(path):
+    try:
+        path.rmdir()
+    except OSError:
+        pass  # Never remove a directory containing someone else's files.
+
+
+def publish(changes):
+    # Stage on each destination's filesystem. Undo earlier writes on failure.
+    with ExitStack() as dirs, ExitStack() as temporary, ExitStack() as undo:
+        staged = {}
+        for path, (old, data) in changes.items():
+            for parent in reversed(path.parents):
+                if not parent.exists():
+                    parent.mkdir()
+                    dirs.callback(remove_empty, parent)
+            stage = Path(temporary.enter_context(TemporaryDirectory(dir=path.parent))) / path.name
+            stage.write_bytes(data)
+            stage.chmod(0o600 if old is None else path.stat().st_mode & 0o777)
+            if stage.read_bytes() != data:
+                raise OSError(f"Staging failed: {path}")
+            staged[path] = stage
+        for path, stage in staged.items():
+            old, _ = changes[path]
+            if old is not None:
+                fd, name = mkstemp(dir=path.parent, prefix=path.name + ".bak.")
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(old)
+                print("Backup:", name)
+                restore = stage.with_name("original")
+                restore.write_bytes(old)
+                restore.chmod(stage.stat().st_mode & 0o777)
+            if read_target(path) != old:
+                raise ValueError(f"Destination changed before publication: {path}")
+            stage.replace(path)
+            if old is None:
+                undo.callback(path.unlink)
+            else:
+                undo.callback(restore.replace, path)
+        undo.pop_all()
+        dirs.pop_all()
+    print("Installed VibeLearn.")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--list", action="store_true", help="Show detection results without writing")
+    parser.add_argument("--target", choices=TOOLS, action="append", help="Repeat for multiple assistants")
+    parser.add_argument("--project", help="Existing project directory for Cursor")
+    parser.add_argument("--instructions", help="Custom user or project Markdown file")
+    parser.add_argument("--dry-run", action="store_true", help="Check and preview without writing")
+    args = parser.parse_args(argv)
+    if args.list:
+        menu()
+        return
+    keys = args.target
+    if not keys:
+        menu()
+        selection = input("Numbers or names, comma separated (Enter cancels): ").strip()
+        if not selection:
+            return
+        choices = {str(i): k for i, k in enumerate(TOOLS, 1)}
+        keys = [choices.get(s.strip(), s.strip().lower()) for s in selection.split(",")]
+        if not all(k in TOOLS for k in keys):
+            parser.error("Unknown selection.")
+        if "cursor" in keys and not args.project:
+            args.project = input("Existing project directory: ").strip()
+        if "custom" in keys and not args.instructions:
+            args.instructions = input("Markdown file path: ").strip()
+    if (args.project and "cursor" not in keys) or (args.instructions and "custom" not in keys):
+        parser.error("Specify the corresponding target for each path.")
+    changes = plan(dict.fromkeys(keys), args.project, args.instructions)
+    for path, (old, _) in changes.items():
+        print("Create" if old is None else "Append to", path)
+    if args.dry_run:
+        return
+    if not args.target and input("Install these destinations? [y/N] ").strip().lower() not in ("y", "yes"):
+        return
+    publish(changes)
 
 
 if __name__ == "__main__":
-    install()
+    try:
+        main()
+    except (OSError, ValueError, EOFError, KeyboardInterrupt) as error:
+        sys.exit(f"Installation stopped: {error or 'cancelled'}")

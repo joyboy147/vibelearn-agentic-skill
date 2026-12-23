@@ -1,5 +1,9 @@
 """Exercise the real installer against disposable user directories."""
 import os
+import subprocess
+import sys
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from shutil import copytree
 from tempfile import TemporaryDirectory
@@ -12,7 +16,7 @@ class Installation(TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        root = Path(temp.name)
+        root = self.root = Path(temp.name)
         self.source = root / "source"
         self.target = root / ".agents/skills/vibelearn"
         self.rules = root / ".codex/AGENTS.md"
@@ -23,14 +27,15 @@ class Installation(TestCase):
         self.block = (install.SOURCE / "global-instructions.md").read_bytes()
         (self.source / "global-instructions.md").write_bytes(self.block)
         for patch in (mock.patch.object(install, "SOURCE", self.source),
-                      mock.patch.dict(os.environ, HOME=str(root), CODEX_HOME=str(self.rules.parent))):
+                      mock.patch.dict(os.environ, HOME=str(root), USERPROFILE=str(root),
+                                      CLAUDE_CONFIG_DIR=str(root / ".claude"), CODEX_HOME=str(self.rules.parent))):
             patch.start()
             self.addCleanup(patch.stop)
 
     def retry(self):
         self.assertFalse(self.target.exists())
         self.assertEqual(self.rules.read_bytes(), self.original)
-        install.install()
+        install.main(["--target", "codex"])
         expected = self.original + b"\n\n" + self.block
         self.assertEqual(self.rules.read_bytes(), expected)
         for name in ("SKILL.md", "agents/openai.yaml"):
@@ -40,8 +45,8 @@ class Installation(TestCase):
         self.assertTrue(backups)
         for path in backups:
             self.assertEqual(path.read_bytes(), self.original)
-        with self.assertRaises(SystemExit):
-            install.install()
+        with self.assertRaises(ValueError):
+            install.main(["--target", "codex"])
         self.assertEqual(self.rules.read_bytes(), expected)
 
     def test_missing_policy(self):
@@ -49,26 +54,179 @@ class Installation(TestCase):
         content = policy.read_bytes()
         policy.unlink()
         with self.assertRaises(FileNotFoundError):
-            install.install()
+            install.main(["--target", "codex"])
         policy.write_bytes(content)
         self.retry()
 
     def test_failed_publish(self):
         with mock.patch.object(Path, "replace", side_effect=PermissionError):
             with self.assertRaises(PermissionError):
-                install.install()
+                install.main(["--target", "codex"])
         self.retry()
 
     def test_override(self):
         (self.rules.parent / "AGENTS.override.md").write_text("Override")
-        with self.assertRaises(SystemExit):
-            install.install()
+        with self.assertRaises(ValueError):
+            install.main(["--target", "codex"])
         self.assertFalse(self.target.exists())
         self.assertEqual(self.rules.read_bytes(), self.original)
 
     def test_new_home(self):
         self.rules.unlink()
-        install.install()
+        install.main(["--target", "codex"])
         self.assertEqual(self.rules.read_bytes(), self.block)
         self.assertFalse(list(self.rules.parent.glob("AGENTS.md.bak.*")))
         self.assertTrue((self.target / "SKILL.md").is_file())
+
+    def invoke(self, *args, answers=()):
+        output = StringIO()
+        with redirect_stdout(output), mock.patch("builtins.input", side_effect=answers):
+            install.main(list(args))
+        return output.getvalue()
+
+    def test_menu_detect_and_cancel(self):
+        with mock.patch("shutil.which", side_effect=lambda name: name == "gemini"):
+            listing = self.invoke("--list")
+            self.assertIn("[gemini] (detected)", listing)
+            self.assertIn("[codex] (detected)", listing)
+            self.assertNotIn("[cursor] (detected)", listing)
+        self.invoke(answers=[""])
+        self.invoke(answers=["claude,5", "n"])
+        self.assertEqual(set(self.root.iterdir()), {self.source, self.rules.parent})
+
+    def test_selected_only(self):
+        self.invoke(answers=["2,gemini,2", "yes"])
+        for file in (".claude/CLAUDE.md", ".gemini/GEMINI.md"):
+            data = (self.root / file).read_text(encoding="utf-8")
+            self.assertEqual(data.count("<!-- vibelearn:start -->"), 1)
+            self.assertIn("## Hands-on work", data)
+            self.assertNotIn("name: vibelearn", data)
+            self.assertNotIn("$vibelearn", data)
+        self.assertFalse(self.target.exists())
+        self.assertFalse((self.root / ".copilot").exists())
+        self.assertEqual(self.rules.read_bytes(), self.original)
+
+    def test_all_destinations(self):
+        project = self.root / "My project"
+        project.mkdir()
+        custom = self.root / "my notes" / "instructions.md"
+        args = [arg for k in install.TOOLS for arg in ("--target", k)]
+        args.extend(["--project", str(project), "--instructions", str(custom)])
+        preview = self.invoke(*args, "--dry-run")
+        self.assertIn(str(custom), preview)
+        self.assertFalse(custom.parent.exists())
+        self.assertEqual(list(project.iterdir()), [])
+        self.assertFalse(self.target.exists())
+        self.invoke(*args)
+        rule = (project / ".cursor/rules/vibelearn.mdc").read_bytes()
+        self.assertTrue(rule.startswith(b"---\n"))
+        self.assertIn(b"alwaysApply: true\n---\n", rule)
+        self.assertTrue(rule.endswith(custom.read_bytes()))
+        for file in (".copilot/copilot-instructions.md", ".gemini/GEMINI.md", ".claude/CLAUDE.md"):
+            self.assertEqual((self.root / file).read_bytes(), custom.read_bytes())
+        self.assertEqual(self.rules.read_bytes(), self.original + b"\n\n" + self.block)
+        self.assertTrue((self.target / "agents/openai.yaml").exists())
+
+    def test_custom_unicode_and_existing_crlf(self):
+        file = self.root / "नोट्स.md"
+        original = "Owner’s rules\r\nKeep them.".encode()
+        file.write_bytes(original)
+        self.invoke(answers=["custom", str(file), "y"])
+        self.assertTrue(file.read_bytes().startswith(original + b"\r\n\r\n"))
+        self.assertNotIn(b"\n", file.read_bytes().replace(b"\r\n", b""))
+        self.assertEqual(next(self.root.glob("*.bak.*")).read_bytes(), original)
+
+    def test_preflight_conflict(self):
+        file = self.root / "rules.md"
+        file.write_text("Hybrid mode already defined")
+        with self.assertRaises(ValueError):
+            self.invoke("--target", "gemini", "--target", "custom", "--instructions", str(file))
+        self.assertFalse((self.root / ".gemini").exists())
+
+    def test_invalid_paths(self):
+        for args in (["--target", "cursor"], ["--target", "custom"],
+                     ["--target", "custom", "--instructions", "app.py"],
+                     ["--target", "cursor", "--project", str(self.root / "missing")],
+                     ["--target", "gemini", "--target", "custom", "--instructions",
+                      str(self.root / ".gemini/GEMINI.md")]):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.invoke(*args)
+
+    def test_failure_after_existing_and_new_files(self):
+        original = Path.replace
+        def fail_last(path, target):
+            if target.name == "GEMINI.md":
+                raise PermissionError
+            return original(path, target)
+        with mock.patch.object(Path, "replace", fail_last), self.assertRaises(PermissionError):
+            self.invoke("--target", "codex", "--target", "claude", "--target", "gemini")
+        self.assertFalse(self.target.exists())
+        self.assertFalse((self.root / ".claude").exists())
+        self.assertFalse((self.root / ".gemini").exists())
+        self.retry()
+
+    def test_concurrent_change(self):
+        changes = install.plan(["codex"])
+        self.rules.write_bytes(b"New user edit")
+        with self.assertRaises(ValueError):
+            install.publish(changes)
+        self.assertEqual(self.rules.read_bytes(), b"New user edit")
+        self.assertFalse(self.target.exists())
+
+    def test_link(self):
+        link = self.root / "linked.md"
+        try:
+            link.symlink_to(self.rules)
+        except OSError:
+            self.skipTest("Cannot create symbolic links")
+        with self.assertRaises(ValueError):
+            self.invoke("--target", "custom", "--instructions", str(link))
+        self.assertEqual(self.rules.read_bytes(), self.original)
+
+    def test_real_cli(self):
+        def run(*args, stdin=""):
+            return subprocess.run([sys.executable, str(install.__file__), *args],
+                                  cwd=self.root, input=stdin, capture_output=True, text=True)
+        for selection in ("bad\ny\n", "1,9\ny\n", ""):
+            self.assertNotEqual(run(stdin=selection).returncode, 0)
+        self.assertFalse(self.target.exists())
+        self.assertEqual(run("--target", "claude", "--dry-run").returncode, 0)
+        self.assertFalse((self.root / ".claude").exists())
+        self.assertEqual(run(stdin="claude\ny\n").returncode, 0)
+        self.assertNotEqual(run("--target", "claude").returncode, 0)
+
+    def test_environment_overrides(self):
+        alt = self.root / "alternate home"
+        with mock.patch.dict(os.environ, CODEX_HOME=str(alt / "a"), CLAUDE_CONFIG_DIR=str(alt / "b")):
+            self.invoke("--target", "claude", "--target", "codex")
+        self.assertTrue((alt / "b/CLAUDE.md").exists())
+        self.assertEqual((alt / "a/AGENTS.md").read_bytes(), self.block)
+        self.assertEqual(self.rules.read_bytes(), self.original)
+
+    def test_cursor_existing_rule(self):
+        file = self.root / ".cursor/rules/vibelearn.mdc"
+        file.parent.mkdir(parents=True)
+        file.write_bytes(b"personal rule")
+        with self.assertRaises(ValueError):
+            self.invoke("--target", "cursor", "--project", str(self.root))
+        self.assertEqual(file.read_bytes(), b"personal rule")
+
+    def test_interactive_paths(self):
+        path = self.root / "notes.md"
+        self.invoke(answers=["3,6", str(self.root), str(path), "y"])
+        self.assertTrue((self.root / ".cursor/rules/vibelearn.mdc").exists())
+        self.assertIn(b"# VibeLearn", path.read_bytes())
+
+    def test_corrupt_skill(self):
+        (self.source / "vibelearn/SKILL.md").write_bytes(b"---\nname: vibelearn\n---\n")
+        with self.assertRaises(ValueError):
+            self.invoke("--target", "claude")
+        self.assertFalse((self.root / ".claude").exists())
+
+    def test_newline_conversion(self):
+        skill = self.source / "vibelearn/SKILL.md"
+        skill.write_bytes(skill.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        self.invoke("--target", "gemini")
+        generated = (self.root / ".gemini/GEMINI.md").read_bytes()
+        self.assertIn(b"## Hands-on work", generated)
+        self.assertNotIn(b"description:", generated)

@@ -1,57 +1,104 @@
 # VibeLearn
 
-VibeLearn is one skill with three modes. Learn guides your practice, Hybrid shares decisions, and Build skips teaching checkpoints. Start a new coding chat. If discovery is slow, restart Codex and invoke `$vibelearn` explicitly. The default is guidance and can be affected by project instructions.
+VibeLearn is a skill for AI coding assistants. Its goal is to help you build software with AI while developing the judgment to design, debug, and maintain it independently.
 
-| Say | Effect |
-|---|---|
-| Hybrid mode | Default in new chats. Decide important tradeoffs and let Codex handle routine work. |
-| Learn mode | Propose the design and try a meaningful function or test. |
-| Build mode | Continue without teaching checkpoints. |
-| Skip this checkpoint | Release one decision. Ask for the full answer whenever useful. |
-| Resume learning | Restore the last active Learn or Hybrid mode in this chat, falling back to Hybrid. |
+Your assistant handles routine work and pauses at decisions worth thinking through. You can explain an approach, try writing the code yourself, or hand the task back.
 
-For example, ask “Learn mode. Help me stop stale search results replacing newer ones.” Describe the data flow in words. For a bug, ask for the next hint or the fix. Mode history stays in the current chat unless you set an explicit supported preference.
+## How it works
 
-## How practice adapts
+Imagine you’re adding offline editing to a notes app. In **Hybrid mode**, the exchange might go like this.
 
-In Learn and Hybrid, Codex adjusts help for each concept. If you struggled with cache expiry, it might trace one entry at its deadline. Once you can explain that boundary independently, the next relevant question might concern stale data during a network failure. Say “more help” or “less help” at any time.
+> **You** — Let people edit notes offline and sync them when they reconnect.
+>
+> **Assistant** — The app currently replaces the entire note on save. If someone edits a note offline on their phone and also changes it on their laptop, syncing the phone could erase the laptop edits. How should we handle that conflict?
+>
+> **You** — Keep both versions when there’s a conflict. I don’t want users to lose work, and we can leave automatic merging for later.
+>
+> **Assistant** — The API already returns a revision number. We can save that number with each offline edit and check it on the server when syncing. Want to write the conflict check? I can handle the sync queue and tests.
 
-A relevant earlier topic can replace a normal question. Codex uses this chat and notes you identify as yours. In a shared project, ambiguous entries are ignored. When an idea reappears in a different feature, you can try applying it before Codex names the pattern. Say “ignore history” for a fresh start. Without notes, a new chat may have no evidence of earlier practice.
+That decision shapes both the implementation and the tests. An edit based on the current revision should sync normally. If the server revision has changed, both versions should remain available.
 
-On a multi-step feature, expect an optional coding invitation after you explain a sound approach and there’s a small piece you can test. Usually you’ll get one offer across the feature, even if you decline. You can also say “let me try.” Edit the file and say “ready,” or paste your attempt for review. Codex checks your work and gives you a chance to revise. Say “no thanks” or “take over” to have Codex finish that unit while preserving your edits. Later open decisions still get their own checkpoint. Build and urgent work bypass these exercises.
+## Choose a mode
 
-## Manual activation in the CLI
+Switch modes at any point by typing the mode name in chat.
 
-In an interactive session, select `$vibelearn` from the skill picker. For a one-shot command, single quotes keep Bash from expanding `$vibelearn` as a variable.
+| Mode | Your role | What your assistant does |
+|---|---|---|
+| **Hybrid** (default) | Decide important tradeoffs. | Investigates the problem, explains options, and handles routine implementation and testing. |
+| **Learn** | Propose a design, trace a bug, or write a function or test. | Guides you through major steps, offers hints, and reviews your work. |
+| **Build** | Delegate the task. | Proceeds without teaching checkpoints. |
 
-```bash
-codex exec '$vibelearn Help me design a search cache'
-```
+Say **“Skip this checkpoint”** to move past one decision or **“Take over”** to hand back a coding exercise. **“Resume learning”** restores the last Learn or Hybrid mode used in the current chat. New chats default to Hybrid unless you’ve configured another preference.
 
-If a project also has a skill named `vibelearn`, the short name can be ambiguous. Use this command to select the installed user copy even when the global default is disabled. The backslash keeps the dollar sign literal while the shell expands your home directory.
+Urgent work, security fixes, and data recovery bypass teaching checkpoints in every mode.
 
-```bash
-codex exec "[\$vibelearn]($HOME/.agents/skills/vibelearn/SKILL.md) Help me design a search cache"
-```
+## Get started
 
-Keep installation test copies outside the project you use for discovery checks. You do not need to delete a project's own skill.
-
-## Optional practice log
-
-Say “Keep notes in chat” or “You may update LEARNING.md in this project.” With permission, use [the blank template](LEARNING.md) in the project root. After a meaningful event, record the date, concept, brief evidence, status and next exercise. For example, “Explained why an older response must be ignored” can support demonstrated. Revisit entries marked `needs review` at the next related task. Keep private details out and exclude the log from commits unless explicitly requested.
-
-## Install on another machine
-
-Use the [user skill folder](https://learn.chatgpt.com/docs/build-skills) and [global instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md). From VibeLearn, inspect the target instructions first. Resolve any conflicting preferences with the owner before proceeding. Run the following from VibeLearn with Python 3. The installer checks the source files, stages both changes, backs up existing instructions and rolls back the skill if publishing the instructions fails. It stops on an existing installation, conflicting mode instructions or a nonempty override.
+The [installer](install.py) uses Python 3.9 or newer and the standard library. Run it from the repository root. On Windows, use `py -3` in place of `python3` if needed.
 
 ```bash
 python3 install.py
 ```
 
-For a missing source file, restore it and rerun. If an older installation left partial files, inspect and back them up first. Move the incomplete skill out of the skills folder and remove only its marked instruction block before reinstalling.
+1. Choose one or more assistants by number or short name, separated by commas. For example, enter `claude,gemini`.
+2. Supply a project folder or Markdown file if prompted.
+3. Review the paths and type `y` to install. Press Enter to cancel.
+
+Detection checks commands on your search path and common configuration folders. A folder can remain after an uninstall, and desktop apps may be missed. You can choose any listed destination. Nothing is preselected.
+
+### Installation options
+
+| Destination | Scope | What changes |
+|---|---|---|
+| Native skill (option 1) | User | Installs `~/.agents/skills/vibelearn/` and adds a marked [activation rule](global-instructions.md) to the assistant’s global `AGENTS.md`. |
+| [Claude Code](https://code.claude.com/docs/en/memory) | User | Appends guidance to `~/.claude/CLAUDE.md`, respecting `CLAUDE_CONFIG_DIR`. |
+| [Cursor](https://cursor.com/docs/context/rules) | Project | Creates `.cursor/rules/vibelearn.mdc` in the selected project as an always-applied rule. This file can be shared through version control. |
+| [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) | User | Appends guidance to `~/.copilot/copilot-instructions.md`. |
+| [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/) | User | Appends guidance to `~/.gemini/GEMINI.md` for the default context filename. |
+| Custom | Your choice | Writes the same guidance to a UTF-8 `.md` file you supply. Choose a file your assistant actually loads. |
+
+The menu identifies the native integration by name. The other targets embed the [core instructions](vibelearn/SKILL.md) directly, so they do not depend on a skill picker or a particular invocation command. If you only want to try VibeLearn in one chat, paste the instructions below the skill metadata instead.
+
+### Preview or automate installation
+
+Use `--list` for available target names. An explicit `--target` selection runs without a confirmation prompt. Add `--dry-run` to check the paths and conflicts without writing. Repeat `--target` for each destination.
+
+```bash
+python3 install.py --list
+python3 install.py --target claude --target gemini --dry-run
+python3 install.py --target cursor --project "./my project" --dry-run
+python3 install.py --target custom --instructions "./assistant-rules.md" --dry-run
+```
+
+Remove `--dry-run` to apply the selection. If you already have VibeLearn installed for one assistant, select only the new destinations.
+
+### Verify and troubleshoot
+
+Open a new chat in the selected assistant and ask it to design a job queue that retries failed jobs. Check whether it uses Hybrid and pauses to discuss a meaningful decision. If it does not, check the assistant’s instruction settings, project scope and overrides. File installation and activation are separate checks.
+
+The installer checks all selected destinations before writing. It backs up existing instruction files alongside the originals and prints the backup paths. It stops on duplicate installations, conflicting mode instructions or linked destination files. Review conflicts before retrying. If a write fails, the installer attempts to restore earlier changes. After an abrupt interruption, inspect the printed paths and backups before retrying.
+
+
+## Practice and progress
+
+VibeLearn adjusts hints to what you’ve shown you understand. If you’ve already explained how to handle out-of-order search results, a later dashboard task might give you a chance to recognize the same problem independently. Say **“More help”** or **“Less help”** to adjust the guidance.
+
+On a multi-step feature, your assistant may invite you to implement one small, testable part. Edit the file and say **“Ready”**, or paste your attempt for review. If you decline, your assistant completes that part and preserves your existing edits.
+
+### Optional learning log
+
+To keep a project-specific record, say **“You may update LEARNING.md in this project.”** The [log template](LEARNING.md) records the concept, evidence of understanding, and a suggested next exercise. Passing tests alone don’t establish understanding.
+
+You can also say **“Keep notes in chat”** or **“Ignore history.”** VibeLearn uses only notes you identify as yours and never automatically commits or publishes learning records.
 
 ## Disable or uninstall
 
-Use Build mode for the current chat. To disable the global default, back up the active Codex home’s AGENTS.md and remove only the section from `<!-- vibelearn:start -->` through `<!-- vibelearn:end -->`. The installed policy disables implicit selection. In a new chat without that global rule or another explicit instruction, use `$vibelearn` to opt in manually. If there are duplicate names, use the explicit path command above. For a full uninstall also move `~/.agents/skills/vibelearn` outside the skills directory. Keep unrelated instructions and project logs. Restore a backup only if no later edits would be lost. Start a fresh chat to verify.
+Switch to **Build mode** to skip teaching checkpoints in the current chat. For a persistent change, remove VibeLearn from the custom instructions or skill settings where you enabled it.
 
-See [acceptance checks and results](TESTS.md).
+Back up the affected files before removing a persistent installation.
+
+- **Instruction files** — remove only the section from `<!-- vibelearn:start -->` through `<!-- vibelearn:end -->`. Leave other instructions intact.
+- **Native skill** — remove the marked activation rule to keep manual access, or also move `~/.agents/skills/vibelearn/` outside the skills directory to uninstall it.
+- **Cursor** — move the generated `.cursor/rules/vibelearn.mdc` out of the rules folder after checking for later edits.
+
+Keep your learning log. Restore a backup only if it will not overwrite later changes. See [test scenarios and results](TESTS.md) for verification details and limitations.
