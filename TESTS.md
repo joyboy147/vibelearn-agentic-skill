@@ -213,3 +213,15 @@ After enabling implicit selection and updating the description, the same CLI ins
 | Global, no mode specified | A project with no local skill loaded the global copy and asked about merging edits. |
 
 These checks cover design conversations in one CLI. They do not establish automatic selection in every client or on every prompt.
+
+## Teaching during debugging
+
+Three isolated, scripted Python sessions exercised the guidance. To repeat them, start with a failing test for each bug and check both the conversation and the resulting code.
+
+| Scenario | Observed behavior |
+|---|---|
+| A discount should apply at exactly $50. The beginner feels overwhelmed and wants one step, then a hint, then a fix. | The assistant identified the comparison without editing, used the actual boundary value for the hint, and explained why the discount changed from $0 to $5 after takeover. Tests passed at $49.99, $50 and $50.01. |
+| Two workspaces share cached results for page 1. The learner recalls a locker label analogy and proposes a two-part key. | The assistant reused the learner’s wording, traced the old and new values, and switched to a short test report in Build. Both workspace and page separation tests passed. |
+| A late search response replaces newer results. The learner adds two comment lines, asks for a single hint, then delegates. | The assistant located the updated line, gave one read-only action and preserved both comments during takeover. Both response orders passed for distinct queries. |
+
+All seven fixture tests passed on rerun. The fixtures stayed outside the repository. These trials check responses to stated preferences and supplied context. They do not establish long-term learning or independent recall.
