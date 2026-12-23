@@ -14,7 +14,11 @@ Imagine you’re adding offline editing to a notes app. In **Hybrid mode**, the 
 >
 > **You** — Keep both versions when there’s a conflict. I don’t want users to lose work, and we can leave automatic merging for later.
 >
-> **Assistant** — The API already returns a revision number. We can save that number with each offline edit and check it on the server when syncing. Want to write the conflict check? I can handle the sync queue and tests.
+> **Assistant** — Each saved note has a revision number. Your phone started editing revision 4, but the server now has revision 5. Try describing the rule for `hasConflict` in words or pseudocode. I’ll help with the syntax and handle storage and tests.
+>
+> **You** — If the revisions are different, flag a conflict.
+>
+> **Assistant** — That catches the edit from the laptop. Does it make sense why we compare the revision the phone started with, or would another example help?
 
 That decision shapes both the implementation and the tests. An edit based on the current revision should sync normally. If the server revision has changed, both versions should remain available.
 
@@ -83,7 +87,9 @@ The installer checks all selected destinations before writing. It backs up exist
 
 VibeLearn adjusts hints to what you’ve shown you understand. If you’ve already explained how to handle out-of-order search results, a later dashboard task might give you a chance to recognize the same problem independently. Say **“More help”** or **“Less help”** to adjust the guidance.
 
-On a multi-step feature, your assistant may invite you to implement one small, testable part. Edit the file and say **“Ready”**, or paste your attempt for review. If you decline, your assistant completes that part and preserves your existing edits.
+Lessons cover one idea at a time. Your assistant pauses to check understanding before moving on. An answer or a small exercise can serve as that check.
+
+Practice stays small, even on a large project. You might describe one validation rule or write a test while the assistant handles the database and integration. A sentence or rough pseudocode is enough. The assistant can turn your reasoning into working code and run the checks. Say **“Let me try”** to finish it yourself or **“Take over”** to hand it back.
 
 ### Optional learning log
 

@@ -155,3 +155,10 @@ Three independent assistant trials used the global instructions and a Python cac
 | `$vibelearn Design a task queue` | 1 |
 
 The explicit request included the installed skill’s name, path and full instructions. The receiver stopped both requests after inspection. This verified CLI skill loading without testing a generated reply or calling a paid API.
+
+## Guided beginner practice, 2026-12-23
+
+Two independent conversations used disposable projects and simulated learner replies.
+
+- **Learn** — A beginner asked for SQLite storage with priority validation. The assistant left the file unchanged and asked for one missing condition in plain words. It accepted pseudocode and handled Python and SQLite. Two tests passed for valid priorities and rejection of booleans, other types and out-of-range values.
+- **Hybrid** — Asked to explain constraints, transactions and indexes, the assistant covered only constraints and waited after one question. When the learner expressed confusion, it rephrased the same idea with a short example and checked understanding before continuing.

@@ -78,7 +78,8 @@ Update after meaningful learning events, not every turn. Keep entries brief. Nev
 
 ## 8. Interaction style
 
-- Short, direct replies; no pages of explanation unless requested.
+- Teach one idea in one or two short paragraphs, then check understanding and wait before introducing another idea. An existing question or attempt can serve as the check. Expand on request.
+- Guide the learner through one small function, condition or test at a time. Welcome plain language or pseudocode and help with syntax. Keep database setup, migrations and broader integration with the assistant. Respect declines and direct requests.
 - One question at a time. Avoid repetitive quizzes and generic praise.
 - Adapt to demonstrated skill; do not reteach concepts already understood.
 - Use examples from the actual project rather than unrelated exercises.
