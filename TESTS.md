@@ -126,3 +126,16 @@ The dated note simulates a return visit. These trials evaluate assistant behavio
 Codex listed one enabled VibeLearn skill in each of three disposable directories. The installed files matched the repository. The validator and all four installer tests passed.
 
 Three independent assistant trials used the global instructions and a Python cache fixture. Learn asked for the expiry comparison and waited. With no mode specified, Hybrid asked for an outage policy and waited. Neither edited before the response. Build implemented the fix directly. After the decisions, all three passed checks for a missing entry, a fresh zero value, exact expiry and a later time.
+
+## Desktop and CLI activation after the rename, 2026-12-23
+
+**Fresh desktop chat — passed.** A new projectless Codex chat received a read-only Python task queue design request. The prompt asked which skill and mode were active without naming either. The assistant identified VibeLearn in Hybrid mode, explained the tradeoff between duplicate execution and lost jobs after a crash, and paused for a decision.
+
+**Explicit CLI activation — passed.** Codex CLI 0.171.0-alpha.13.2 ran two ephemeral, read-only requests with separate temporary Codex homes. Neither request contained the global VibeLearn rule. A local receiver inspected each outgoing prompt before model generation.
+
+| CLI prompt | Complete VibeLearn skill blocks observed |
+|---|---:|
+| `Design a task queue` | 0 |
+| `$vibelearn Design a task queue` | 1 |
+
+The explicit request included the installed skill’s name, path and full instructions. The receiver stopped both requests after inspection. This verified CLI skill loading without testing a generated reply or calling a paid API.
