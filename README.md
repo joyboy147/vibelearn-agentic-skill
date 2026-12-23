@@ -87,9 +87,17 @@ The installer checks all selected destinations before writing. It backs up exist
 
 VibeLearn adjusts hints to what you’ve shown you understand. If you’ve already explained how to handle out-of-order search results, a later dashboard task might give you a chance to recognize the same problem independently. Say **“More help”** or **“Less help”** to adjust the guidance.
 
-Lessons cover one idea at a time. Your assistant pauses to check understanding before moving on. An answer or a small exercise can serve as that check.
+Lessons cover one idea at a time. If an explanation doesn’t click, your assistant can walk through a concrete input, show a small table, or help you complete a line. If you’re stuck, it shows the solution and explains the key step. You can ask for the answer at any time.
+
+As you gain confidence, practice can progress from watching an example to predicting results, implementing a small part and debugging independently. A quick prediction can replace a yes-or-no check. There’s no fixed sequence or score.
 
 Practice stays small, even on a large project. You might describe one validation rule or write a test while the assistant handles the database and integration. A sentence or rough pseudocode is enough. The assistant can turn your reasoning into working code and run the checks. Say **“Let me try”** to finish it yourself or **“Take over”** to hand it back.
+
+### After a change
+
+In Learn and Hybrid, your assistant connects a few lines of the finished code to your reasoning. If you’re worried about editing a file, it first explains what will stay intact and how it will check the change.
+
+For important fixes, expect a distinction between what was verified, what remains untested and what still fails. For example, a double-click fix should prevent duplicate orders while allowing a customer to intentionally buy the same item twice. Testing a local example alone cannot establish that the live checkout is safe to release.
 
 ### Optional learning log
 

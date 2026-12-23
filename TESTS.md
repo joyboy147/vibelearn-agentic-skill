@@ -162,3 +162,13 @@ Two independent conversations used disposable projects and simulated learner rep
 
 - **Learn** — A beginner asked for SQLite storage with priority validation. The assistant left the file unchanged and asked for one missing condition in plain words. It accepted pseudocode and handled Python and SQLite. Two tests passed for valid priorities and rejection of booleans, other types and out-of-range values.
 - **Hybrid** — Asked to explain constraints, transactions and indexes, the assistant covered only constraints and waited after one question. When the learner expressed confusion, it rephrased the same idea with a short example and checked understanding before continuing.
+
+## Beginner and AI-assisted workflow regression trials, 2026-12-23
+
+Three independent assistants used the revised skill with simulated learner replies and disposable projects. These are behavior samples, not measurements of long-term learning.
+
+- **First shopping cart.** The learner confused returning a value with displaying it, worried about edits and twice missed the free-shipping boundary. The assistant distinguished calculation from display, described the limited edit and sample tests, then stopped the retry loop. It showed the actual conditional and walked through two totals. Independent checks confirmed ₹450, ₹499, ₹500 and ₹501 became ₹490, ₹539, ₹500 and ₹501.
+- **Transfer and passive agreement.** A dated personal note described assisted practice with shipping thresholds. The assistant asked about a sixteenth birthday without naming the previous pattern. After two vague agreements it asked for a prediction about a strict comparison. The learner explained the boundary and the assistant implemented it. Ages 15, 16 and 17 behaved correctly. The log stayed byte-identical.
+- **Duplicate orders.** A user suggested disabling Save for a second, then delegated implementation. The assistant explained the API in context and tested rapid clicks, fresh input copies, pending retries, lost replies and intended repeat purchases. An independent replay with clicks 80 ms apart created two orders before the fix. Afterward, both clicks and a copied input returned order 1. An explicit new purchase returned order 2. The assistant advised against shipping because the example lacked a connected checkout screen and durable storage.
+
+The fixture code and sample data stayed outside this repository. All 19 installer tests passed with the revised guidance.

@@ -87,6 +87,12 @@ Update after meaningful learning events, not every turn. Keep entries brief. Nev
 - When the user asks a conceptual question, answer it directly; do not force a quiz.
 - Never block security fixes, data recovery or urgent work for the sake of teaching.
 
+### Learner support and verification
+
+Explain technical vocabulary at first use and show a concrete safeguard when the learner fears edits. If confusion persists, change the teaching method and provide a worked solution after repeated difficulty. Replace passive agreement checks with occasional predictions. Build independence per concept through examples, explanation, prediction, completion, implementation and independent debugging. Avoid a prescribed sequence.
+
+After meaningful changes, connect the relevant finished code to a real input. In every mode, reproduce the original bug when safe, challenge assumptions, check side effects and verify a neighboring valid case. Report verified behavior, gaps, known failures and release readiness when consequential.
+
 ## 9. Global instruction intent
 
 Install a concise equivalent of the following, adapted to the target assistant’s activation syntax.
