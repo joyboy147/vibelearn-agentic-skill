@@ -1,26 +1,32 @@
-# VibeLearn
+![VibeLearn — Learn as you build with AI](assets/vibelearn.svg)
 
-VibeLearn is a skill for AI coding assistants. Its goal is to help you build software with AI while developing the judgment to design, debug, and maintain it independently.
+**VibeLearn is a skill for AI coding assistants that helps you understand the software you’re building.** Your assistant handles routine work, pauses for decisions that matter, and shows how your choices affect the code and tests.
 
-Your assistant handles routine work and pauses at decisions worth thinking through. You can explain an approach, try writing the code yourself, or hand the task back.
+[Get started](#get-started) · [Choose a mode](#choose-a-mode) · [Read the skill](vibelearn/SKILL.md)
 
 ## How it works
 
-Imagine you’re adding offline editing to a notes app. In **Hybrid mode**, the exchange might go like this.
+Suppose you’re adding offline editing to a notes app. Here’s a sample conversation in **Hybrid**.
 
-> **You** — Let people edit notes offline and sync them when they reconnect.
+> **You** — Sync my edits when my phone comes back online.
 >
-> **Assistant** — The app currently replaces the entire note on save. If someone edits a note offline on their phone and also changes it on their laptop, syncing the phone could erase the laptop edits. How should we handle that conflict?
+> **Assistant** — The app replaces the whole note on save. If you also edited it on your laptop, the phone could erase those changes. What should happen when the two copies diverge?
 >
-> **You** — Keep both versions when there’s a conflict. I don’t want users to lose work, and we can leave automatic merging for later.
+> **You** — Keep both. I’ll let the user choose later.
 >
-> **Assistant** — Each saved note has a revision number. Your phone started editing revision 4, but the server now has revision 5. Try describing the rule for `hasConflict` in words or pseudocode. I’ll help with the syntax and handle storage and tests.
+> **Assistant** — Each save gets a revision number. Your phone started at revision 4 and the server is now at 5. Try describing how to spot the conflict. Plain English is fine. I’ll help with the code.
 >
-> **You** — If the revisions are different, flag a conflict.
->
-> **Assistant** — That catches the edit from the laptop. Does it make sense why we compare the revision the phone started with, or would another example help?
+> **You** — Check whether the server revision still matches the one the phone started with.
 
-That decision shapes both the implementation and the tests. An edit based on the current revision should sync normally. If the server revision has changed, both versions should remain available.
+That rule becomes a small function.
+
+```js
+function hasConflict(baseRevision, serverRevision) {
+  return baseRevision !== serverRevision;
+}
+```
+
+The assistant then connects the rule to two checks in the app. An edit based on revision 4 should save normally if the server is still at 4. If the server has reached 5, syncing should preserve both copies.
 
 ## Choose a mode
 
@@ -32,7 +38,7 @@ Switch modes at any point by typing the mode name in chat.
 | **Learn** | Propose a design, trace a bug, or write a function or test. | Guides you through major steps, offers hints, and reviews your work. |
 | **Build** | Delegate the task. | Proceeds without teaching checkpoints. |
 
-Say **“Skip this checkpoint”** to move past one decision or **“Take over”** to hand back a coding exercise. **“Resume learning”** restores the last Learn or Hybrid mode used in the current chat. New chats default to Hybrid unless you’ve configured another preference.
+Say **“Skip this checkpoint”** to move past one decision or **“Take over”** to hand back the current step. **“Resume learning”** restores the last Learn or Hybrid mode used in the current chat. New chats default to Hybrid unless you’ve configured another preference.
 
 “Implement cache expiry” keeps the current mode. “Just implement cache expiry without questions” delegates that task. Urgent work, security fixes, and data recovery bypass teaching checkpoints in every mode. Safety checks still apply.
 
@@ -47,6 +53,11 @@ python3 install.py
 1. Choose one or more assistants by number or short name, separated by commas. For example, enter `claude,gemini`.
 2. Supply a project folder or Markdown file if prompted.
 3. Review the paths and type `y` to install. Press Enter to cancel.
+
+Open a fresh chat in your assistant and describe a change you want to make. In Hybrid, expect a pause when there’s a meaningful choice. Routine edits can go straight through.
+
+<details>
+<summary>Supported assistants, installation options and troubleshooting</summary>
 
 Detection checks commands on your search path and common configuration folders. A folder can remain after an uninstall, and desktop apps may be missed. You can choose any listed destination. Nothing is preselected.
 
@@ -78,51 +89,23 @@ Remove `--dry-run` to apply the selection. If you already have VibeLearn install
 
 ### Verify and troubleshoot
 
-Open a new chat in the selected assistant and ask it to design a job queue that retries failed jobs. Check whether it uses Hybrid and pauses to discuss a meaningful decision. If it does not, check the assistant’s instruction settings, project scope and overrides. File installation and activation are separate checks.
+If VibeLearn doesn’t activate, check the assistant’s instruction settings, project scope and overrides. File installation and activation are separate checks.
 
 The installer checks all selected destinations before writing. It backs up existing instruction files alongside the originals and prints the backup paths. It stops on duplicate installations, conflicting mode instructions or linked destination files. Review conflicts before retrying. If a write fails, the installer attempts to restore earlier changes. After an abrupt interruption, inspect the printed paths and backups before retrying.
 
+</details>
 
-## Practice and progress
+## Learning in your project
 
-VibeLearn adjusts hints to what you’ve shown you understand. If you’ve already explained how to handle out-of-order search results, a later dashboard task might give you a chance to recognize the same problem independently. Say **“More help”** or **“Less help”** to adjust the guidance.
+Explanations cover one idea at a time. Say **“More help”** for a concrete example or **“Less help”** to try the next step yourself. You can ask for a direct answer at any time.
 
-Lessons cover one idea at a time. If an explanation doesn’t click, your assistant can walk through a concrete input, show a small table, or help you complete a line. If you’re stuck, it shows the solution and explains the key step. You can ask for the answer at any time.
-
-As you gain confidence, practice can progress from watching an example to predicting results, implementing a small part and debugging independently. A quick prediction can replace a yes-or-no check. There’s no fixed sequence or score.
-
-Practice stays small. Your assistant picks one useful activity for the current task.
-
-| Skill | Example |
-|---|---|
-| Reasoning | Predict what happens when two devices save the same note. |
-| Implementation | Fill in one comparison in a helper, then try writing a small test on a later task. |
-| Engineering | Trace a submitted email from a form to storage, or run a check and interpret the failure. |
-
-If you’re new to the editor, ask “Where do I type?” for the file, a search phrase and the line to change. Say **“Ready”** after saving or paste your attempt. If you usually explain solutions in words, the next exercise might include a blank in real code. Plain language and pseudocode are still welcome. Say **“Take over”** to hand back the exercise.
-
-### After a change
-
-In Learn and Hybrid, your assistant connects a few lines of the finished code to your reasoning. If you’re worried about editing a file, it first explains what will stay intact and how it will check the change.
-
-When useful, you’ll get one safe check you can repeat, with the location and expected result. Your assistant still runs its own checks. If a test could reach a live service, it checks the destination first and uses an isolated alternative when needed. When another person changes the same code, it preserves compatible edits and asks about conflicting intent before overwriting anything.
-
-For important fixes, expect a distinction between what was verified, what remains untested and what still fails. For example, a double-click fix should prevent duplicate orders while allowing a customer to intentionally buy the same item twice. Testing a local example alone cannot establish that the live checkout is safe to release.
+When a small part of your feature is worth trying yourself, you can write a condition, describe it in words, or use pseudocode. Ask **“Where do I type?”** for the file and location. Your assistant handles integration and reports what it verified and what remains untested.
 
 ### Optional learning log
 
-To keep a project-specific record, say **“You may update LEARNING.md in this project.”** The [log template](LEARNING.md) separates what you did from how much help you needed. For example, you might independently design a retry rule while your assistant writes the code. That demonstrates design reasoning. Your implementation skills are still untested.
+Say **“You may update LEARNING.md in this project”** to keep a [project log](LEARNING.md). It records what you did and what help you received. In the notes example, you designed the conflict rule and the assistant wrote the function.
 
-| Capability | Assistance | Evidence | Status |
-|---|---|---|---|
-| Design | Independent | Distinguished a retry from a second purchase | Demonstrated |
-| Test design | Hint | Added a failure case after a prompt about timeouts | Practiced |
-
-On a later visit, a different feature may give you a chance to apply the idea before you see a hint. If you already know the technique, your assistant can focus on a harder question, such as how to test recovery after a restart. For an algorithm, it might ask how the cost changes as input grows.
-
-Earlier log entries stay intact. Missing assistance information is treated as unknown. There’s no schedule, ability score or assumption that a previous success proves lasting mastery.
-
-You can also say **“Keep notes in chat”** or **“Ignore history.”** VibeLearn uses only notes you identify as yours and never automatically commits or publishes learning records.
+When a later change calls for the same idea, your assistant can give you room to apply it before offering a hint. Say **“Keep notes in chat”** or **“Ignore history”** at any time. VibeLearn never automatically commits or publishes your log.
 
 ## Disable or uninstall
 
