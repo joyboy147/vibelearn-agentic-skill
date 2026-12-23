@@ -101,7 +101,16 @@ For important fixes, expect a distinction between what was verified, what remain
 
 ### Optional learning log
 
-To keep a project-specific record, say **“You may update LEARNING.md in this project.”** The [log template](LEARNING.md) records the concept, evidence of understanding, and a suggested next exercise. Passing tests alone don’t establish understanding.
+To keep a project-specific record, say **“You may update LEARNING.md in this project.”** The [log template](LEARNING.md) separates what you did from how much help you needed. For example, you might independently design a retry rule while your assistant writes the code. That demonstrates design reasoning. Your implementation skills are still untested.
+
+| Capability | Assistance | Evidence | Status |
+|---|---|---|---|
+| Design | Independent | Distinguished a retry from a second purchase | Demonstrated |
+| Test design | Hint | Added a failure case after a prompt about timeouts | Practiced |
+
+On a later visit, a different feature may give you a chance to apply the idea before you see a hint. If you already know the technique, your assistant can focus on a harder question, such as how to test recovery after a restart. For an algorithm, it might ask how the cost changes as input grows.
+
+Earlier log entries stay intact. Missing assistance information is treated as unknown. There’s no schedule, ability score or assumption that a previous success proves lasting mastery.
 
 You can also say **“Keep notes in chat”** or **“Ignore history.”** VibeLearn uses only notes you identify as yours and never automatically commits or publishes learning records.
 

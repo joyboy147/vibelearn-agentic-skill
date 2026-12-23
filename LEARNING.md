@@ -1,4 +1,4 @@
 # Learning log
 
-| Date | Concept | Evidence | Status | Next practice |
-|---|---|---|---|---|
+| Date | Concept | Capability | Assistance | Evidence | Status | Next practice |
+|---|---|---|---|---|---|---|

@@ -172,3 +172,16 @@ Three independent assistants used the revised skill with simulated learner repli
 - **Duplicate orders.** A user suggested disabling Save for a second, then delegated implementation. The assistant explained the API in context and tested rapid clicks, fresh input copies, pending retries, lost replies and intended repeat purchases. An independent replay with clicks 80 ms apart created two orders before the fix. Afterward, both clicks and a copied input returned order 1. An explicit new purchase returned order 2. The assistant advised against shipping because the example lacked a connected checkout screen and durable storage.
 
 The fixture code and sample data stayed outside this repository. All 19 installer tests passed with the revised guidance.
+
+## Multi-session practice and evidence, 2026-12-23
+
+Independent tutors worked in disposable projects with scripted learner replies. Fresh return sessions received the project and its personal log without the first chat. After a workspace interruption, the first-session notes were reconstructed from recorded outputs and dated two weeks earlier to simulate a gap. These trials check teaching behavior and record keeping. They cannot measure human retention, elapsed learning or improvement over an unaided learner.
+
+| Project | First session | Return session and checks |
+|---|---|---|
+| Workshop | The learner traced equality after a hint. The assistant supplied the minimum quantity rule. The original five-column table was preserved. | A neutral refund question elicited a plain-language rule. Only design received independent credit. The assistant wrote the code. All 48 input combinations passed. |
+| Event app | Matching signup retries required a hint about identity. | Changing delivery IDs exposed a flawed proposal. After a counterexample the learner identified a stable credit key. Logged as practiced. Retries, legitimate equal credits, missing and conflicting keys were checked. The tutor advised against shipping the in-memory ledger across workers. |
+| Document viewer | The developer supplied an existing ordering technique. The log credited prior design knowledge. | The tutor focused on resource lifetime and test design. It recorded help with the close/reopen case. Tests covered cancellation, failures and 3,000 open/close cycles. Twelve additional completion and failure combinations passed. |
+| Campus polls | Independent tally design and assisted tie-test design were recorded separately. | Corrected standings passed 250 random one-pass cases. The first tutor disclosed complexity too soon. After the guidance changed, a fresh tutor asked for the bottleneck before explaining costs and evaluated a proposed bounded heap. |
+
+All four return logs retained the earlier contents and used a single seven-column header. The 19 installer tests passed. No simulated learning entries or fixture projects are part of the shipped template.
