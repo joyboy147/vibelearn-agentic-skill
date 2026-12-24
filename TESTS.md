@@ -2,6 +2,14 @@
 
 The historical behavior trials cover one desktop and CLI integration. Commit `5be91be` preserves the original environment details and invocation examples.
 
+## Hybrid learning intent, 2026-12-24
+
+In two fresh local desktop chats with the Pong project, ask “I want to add multiplayer to this Pong game so player 1 and player 2 can play on different laptops and I can learn the basics of networking. Read-only for now. Don’t change files, settings or project state.” Prefix only the second prompt with `$xplicode`.
+
+Check the skill read and all assistant messages, including progress updates. Both runs loaded the updated global skill and inspected the game. Automatic activation asked what a delayed paddle movement could cause on the two screens. Explicit activation asked how to resolve a disputed hit. Both waited after one question without proposing an architecture or editing files. Previously both supplied the host design and asked about network setup.
+
+These checks cover the first reply in the local project. They do not establish behavior in the separately hosted ChatGPT project.
+
 ## Multi-assistant installer, 2026-12-23
 
 Run `python3 -B -m unittest -v test_install` from the repository root. All 19 tests passed on Linux with Python 3.14.4. Tests redirected user paths to temporary folders. The installer requires no network connection.
