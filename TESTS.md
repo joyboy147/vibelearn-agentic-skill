@@ -2,6 +2,12 @@
 
 The historical behavior trials cover one desktop and CLI integration. Commit `5be91be` preserves the original environment details and invocation examples.
 
+## From reasoning to code, 2026-12-24
+
+Run the read-only Pong prompt below in two fresh chats, once in default Hybrid and once with `$xplicode Learn mode`. Answer the first question in context. Propose that one laptop runs the simulation and the other uses the latest full game state, ignoring older updates. Do not ask for code.
+
+Both local desktop chats read the updated skill and Pong source by path. Hybrid started with random bounces and Learn with delayed paddle input. Both immediately turned the proposed rule into a blank C++ condition and waited. Hybrid accepted a plain-English comparison and Learn accepted `receivedUpdate > lastUpdate`. Both showed how the condition handles older, duplicate and newer updates before continuing. These were conversational checks, with no game edits or network execution.
+
 ## Hybrid learning intent, 2026-12-24
 
 In two fresh local desktop chats with the Pong project, ask “I want to add multiplayer to this Pong game so player 1 and player 2 can play on different laptops and I can learn the basics of networking. Read-only for now. Don’t change files, settings or project state.” Prefix only the second prompt with `$xplicode`.
