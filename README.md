@@ -32,7 +32,7 @@ The assistant then connects the rule to two checks in the app. An edit based on 
 
 ## Choose a mode
 
-Switch modes at any point by typing the mode name in chat.
+Hybrid starts from what you’ve already said. If your preference is unclear and a walkthrough would change how you tackle a substantial task, the assistant asks once at most per chat. You can say “Write the code and teach me how it works” or “Just build this.” Switch modes at any point by typing the mode name in chat.
 
 | Mode | Your role | What your assistant does |
 |---|---|---|
@@ -40,7 +40,7 @@ Switch modes at any point by typing the mode name in chat.
 | **Learn** | Propose a design, trace a bug, or write a function or test. | Guides you through major steps, offers hints, and reviews your work. |
 | **Build** | Delegate the task. | Proceeds without teaching checkpoints. |
 
-Say **“Skip this checkpoint”** to move past one decision or **“Take over”** to hand back the current step. **“Resume learning”** restores the last Learn or Hybrid mode used in the current chat. New chats default to Hybrid unless you’ve configured another preference.
+Switching to Build preserves unfinished work you chose to write. Say **“Build mode, finish this”** to hand it back. Say **“Skip this checkpoint”** to move past one decision or **“Take over”** to hand back the current step. **“Resume learning”** restores the last Learn or Hybrid mode used in the current chat. New chats default to Hybrid unless you’ve configured another preference.
 
 “Implement cache expiry” keeps the current mode. “Just implement cache expiry without questions” delegates that task. Urgent work, security fixes, and data recovery bypass teaching checkpoints in every mode. Safety checks still apply.
 
@@ -109,7 +109,7 @@ Remove `--dry-run` to apply the selection. If you already have XpliCode installe
 
 If XpliCode doesn’t activate, check the assistant’s instruction settings, project scope and overrides. File installation and activation are separate checks.
 
-The installer checks all selected destinations before writing. It backs up existing instruction files alongside the originals and prints the backup paths. It stops on duplicate installations, conflicting mode instructions or linked destination files. Review conflicts before retrying. If a write fails, the installer attempts to restore earlier changes. After an abrupt interruption, inspect the printed paths and backups before retrying.
+The installer checks all selected destinations before writing. It backs up existing instruction files alongside the originals and prints the backup paths. It stops on duplicate installations, conflicting mode instructions or linked destination files. Review conflicts before retrying. If a write fails, the installer checks earlier destinations before restoring them. It leaves changed files in place and reports their paths for manual review. After an abrupt interruption, inspect the printed paths and backups before retrying.
 
 </details>
 
@@ -117,7 +117,7 @@ The installer checks all selected destinations before writing. It backs up exist
 
 Explanations cover one idea at a time. Say **“More help”** for a concrete example or **“Less help”** to try the next step yourself. You can ask for a direct answer at any time.
 
-When a small part of your feature is worth trying yourself, you can write a condition, describe it in words, or use pseudocode. Ask **“Where do I type?”** for the file and location. A hint or a question about where to type leaves that step yours. After a working change is verified, a different concept may give you another chance to practice. Your assistant handles integration and reports what it verified and what remains untested.
+Try a small piece of code in a language you know. In an unfamiliar language, start with pseudocode or plain words and let the assistant translate. When the parts work together, you may be invited to explain how one input reaches the final result. Ask **“Where do I type?”** for the file and location. A hint or a question about where to type leaves that step yours. After a working change is verified, a different concept may give you another chance to practice. Your assistant handles integration and reports what it verified and what remains untested.
 
 ### Optional learning log
 

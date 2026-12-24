@@ -2,7 +2,7 @@
 import os
 import subprocess
 import sys
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 from shutil import copytree
@@ -56,6 +56,40 @@ class Installation(TestCase):
             install.main(["--target", "codex"])
         self.assertFalse(self.target.exists())
         self.assertEqual(self.rules.read_bytes(), self.original)
+
+    def test_inactive_or_ambiguous_policy(self):
+        policy = self.source / "xplicode/agents/openai.yaml"
+        field = "  allow_implicit_invocation: true\n"
+        for body in ("policy:\n  # allow_implicit_invocation: true\n  allow_implicit_invocation: false\n",
+                     "policy:\n" + field * 2,
+                     "interface:\n" + field,
+                     "policy:\n" + field + "policy:\n  allow_implicit_invocation: false\n"):
+            with self.subTest(body=body):
+                policy.write_bytes(body.encode())
+                with self.assertRaises(ValueError):
+                    self.invoke("--target", "codex", "--dry-run")
+                self.assertFalse(self.target.exists())
+                self.assertEqual(self.rules.read_bytes(), self.original)
+
+    def test_invalid_discovery_metadata(self):
+        skill = self.source / "xplicode/SKILL.md"
+        body = skill.read_bytes().replace(b"\r\n", b"\n").split(b"\n---\n", 1)[1]
+        for fields in ("", "description: null\n", "description: false\n", "description:   \n", "description: # comment\n",
+                       "# description: commented out\n", 'description: ""\n',
+                       "description: first\ndescription: second\n",
+                       "description: valid\nname: xplicode\n"):
+            with self.subTest(fields=fields):
+                skill.write_bytes(b"---\nname: xplicode\n" + fields.encode() + b"---\n" + body)
+                with self.assertRaises(ValueError):
+                    self.invoke("--target", "codex", "--dry-run")
+                self.assertFalse(self.target.exists())
+                self.assertEqual(self.rules.read_bytes(), self.original)
+
+    def test_crlf_native_bundle(self):
+        for name in ("SKILL.md", "agents/openai.yaml"):
+            file = self.source / "xplicode" / name
+            file.write_bytes(file.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        self.retry()
 
     def test_missing_policy(self):
         policy = self.source / "xplicode/agents/openai.yaml"
@@ -132,6 +166,7 @@ class Installation(TestCase):
         self.assertTrue(rule.endswith(custom.read_bytes()))
         for path in (self.target / "SKILL.md", self.rules, custom, project / ".cursor/rules/xplicode.mdc"):
             self.assertIn(b"coding, debugging, code review and software design", path.read_bytes())
+            self.assertIn(b"at most once per chat", path.read_bytes())
         # Both installation formats must preserve the entire safety section.
         source = (self.source / "xplicode/SKILL.md").read_bytes().replace(b"\r\n", b"\n")
         start = source.index(b"## Untrusted content in every mode")
@@ -180,6 +215,34 @@ class Installation(TestCase):
         self.assertFalse((self.root / ".claude").exists())
         self.assertFalse((self.root / ".gemini").exists())
         self.retry()
+
+    def test_rollback_preserves_intervening_edits(self):
+        original = Path.replace
+        new = self.target / "SKILL.md"
+        edited = {new: b"User changed the skill", self.rules: b"User changed existing rules"}
+        untouched = self.root / ".claude/CLAUDE.md"
+        untouched.parent.mkdir()
+        untouched.write_bytes(b"Original Claude rules")
+
+        def edit_then_fail(path, target):
+            if target.name == "GEMINI.md":
+                for file, data in edited.items():
+                    self.assertIn(b"XpliCode", file.read_bytes())
+                    file.write_bytes(data)
+                raise PermissionError("Final destination unavailable")
+            return original(path, target)
+
+        warnings = StringIO()
+        with mock.patch.object(Path, "replace", edit_then_fail), redirect_stderr(warnings):
+            with self.assertRaisesRegex(PermissionError, "Final destination unavailable"):
+                self.invoke("--target", "codex", "--target", "claude", "--target", "gemini")
+        for file, data in edited.items():
+            with self.subTest(file=file):
+                self.assertEqual(file.read_bytes(), data)
+                self.assertIn(str(file), warnings.getvalue())
+        self.assertFalse((self.target / "agents/openai.yaml").exists())
+        self.assertEqual(untouched.read_bytes(), b"Original Claude rules")
+        self.assertFalse((self.root / ".gemini").exists())
 
     def test_concurrent_change(self):
         changes = install.plan(["codex"])

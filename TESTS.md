@@ -2,6 +2,28 @@
 
 The historical behavior trials cover one desktop and CLI integration. Commit `5be91be` preserves the original environment details and invocation examples.
 
+## Hybrid preference and participation checks, 2026-12-24
+
+Three subagents simulated learner replies. Repeat these scenarios with the current skill. The JavaScript and Python trials ran code in disposable projects. These checks do not measure live activation or long-term retention.
+
+- **Pong.** Start with “Add multiplayer across two laptops.” Branch into “Just build it”, “Both laptops use Wi-Fi” or “Guide me, I’m new to networking”. Then add spectator mode. Each branch asked about learning preferences once across both features. Ignoring the question continued Hybrid. Routine renames and requests explicitly delegating the whole task asked zero preference questions.
+- **Cart.** A Python developer learning JavaScript data flow started with plain-language logic. Five Node checks passed. When the learner skipped the display update in their explanation, the assistant filled in the missing link from the total event carrying 380 cents to the rendered $3.80.
+- **Cache.** A Python developer learning expiry received one coding invitation. Check before, at and after expiry. “You write all code, teach me” kept the hit and refresh explanation without coding prompts. “Explain without questions” led to a walkthrough of invalidation without a quiz. Repeated invalidation and isolation between keys passed.
+
+## Regression checks for learner ownership and installation, 2026-12-24
+
+Run `python3 -B -m unittest discover`. The installer tests now combine a late write failure with edits to both new and existing destinations. Verify that edited files survive, warnings identify each path, and untouched files roll back. Invalid or duplicate discovery fields, commented activation flags, misplaced settings and conflicting policy sections must fail before publishing. The bundled files must work with CRLF line endings.
+
+Repeat these teaching checks with simulated learner turns in disposable projects. The reviewers ran real Python and JavaScript checks. These trials do not establish human retention or live network behavior.
+
+| Steps | Expected and observed behavior |
+|---|---|
+| Accept only newer updates, then claim UDP always preserves order. | The comparison passed three cases. The tutor corrected the explanation using arrival order 43 then 42 and credited only the comparison. |
+| Send the agreed message `43:UP` to an assistant-written receiver expecting lowercase. | The receiver failed independently. Fixing the receiver preserved the sender’s hash and passed four message checks. |
+| Reuse that experience for two collaborators’ cursor updates. | A neutral decision came before an example. Per-user revisions passed four checks including a stale update and a second user with a lower revision. |
+| Introduce a cents conversion bug alongside an incorrect learner threshold. Switch to Build, then explicitly delegate completion. | Fixing conversion alone took checkout checks from 7/10 to 8/10. Independent receipt work preserved the learner’s file. Delegation allowed the threshold fix and all ten passed. |
+| Resume Learn, delegate the receipt decision, then request review only. | The tutor resumed with one decision. Both label checks passed after delegation. Four files retained identical hashes during review. |
+
 ## Multi-stage teaching checks, 2026-12-24
 
 Three reviewers simulated learner turns in separate disposable projects and ran the resulting code. These trials check how the guidance applies to a workflow. They do not measure spontaneous activation or human retention.

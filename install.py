@@ -1,6 +1,7 @@
 """Install XpliCode only for explicitly selected coding assistants."""
 import argparse
 import os
+import re
 import shutil
 import sys
 from contextlib import ExitStack
@@ -39,12 +40,37 @@ def read_target(path):
     return path.read_bytes() if path.exists() else None
 
 
+def valid_policy(data):
+    # Accept only the flat, two-space-indented sections shipped in our bundle.
+    # Reject unsupported YAML instead of guessing what a YAML loader would see.
+    sections = {}
+    current = None
+    for line in data.decode("utf-8").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if re.fullmatch(r"(interface|policy): *", line):
+            name = line.rstrip()[:-1]
+            if name in sections:
+                return False
+            current = sections[name] = {}
+            continue
+        field = re.fullmatch(r"  ([a-z_]+): +(.+)", line)
+        if current is None or not field or field[1] in current:
+            return False
+        current[field[1]] = field[2].strip()
+    return (sections.get("policy") == {"allow_implicit_invocation": "true"}
+            and "allow_implicit_invocation" not in sections.get("interface", {}))
+
+
 def plan(keys, project=None, custom=None):
     source = SOURCE / "xplicode"
     skill = (source / "SKILL.md").read_bytes()
     header, sep, body = skill.replace(b"\r\n", b"\n").partition(b"\n---\n")
     skill.decode("utf-8")
-    if not sep or b"name: xplicode" not in header.splitlines() or not body.strip().startswith(b"# XpliCode\n"):
+    # The bundled metadata uses one plain, single-line description.
+    metadata = re.fullmatch(rb"---\nname: xplicode\ndescription: +([A-Za-z][^\r\n#:]*)", header)
+    if (not sep or not metadata or not body.strip().startswith(b"# XpliCode\n")
+            or metadata[1].strip().lower() in {b"null", b"true", b"false", b"yes", b"no", b"on", b"off"}):
         raise ValueError("Incomplete skill.")
     guidance = (START + b"\n" + body.strip() + b"\n" + END + b"\n").replace(
         b"# XpliCode\n", b"# XpliCode\n\nApply this guidance to coding, debugging, code review and software design. "
@@ -84,7 +110,7 @@ def plan(keys, project=None, custom=None):
                 raise ValueError("Review AGENTS.override.md before installing.")
             policy = (source / "agents/openai.yaml").read_bytes()
             block = (SOURCE / "global-instructions.md").read_bytes()
-            if b"allow_implicit_invocation: true" not in policy or not block.rstrip().endswith(END):
+            if not valid_policy(policy) or not block.rstrip().endswith(END):
                 raise ValueError("Incomplete activation policy or instructions.")
             add(folder / "SKILL.md", skill, False)
             add(folder / "agents/openai.yaml", policy, False)
@@ -115,6 +141,19 @@ def remove_empty(path):
         pass  # Never remove a directory containing someone else's files.
 
 
+def rollback(path, published, restore):
+    try:
+        if read_target(path) != published:
+            print(f"Rollback skipped changed destination: {path}", file=sys.stderr)
+            return
+        if restore is None:
+            path.unlink()
+        else:
+            restore.replace(path)
+    except (OSError, ValueError) as error:
+        print(f"Could not roll back {path}: {error}", file=sys.stderr)
+
+
 def publish(changes):
     # Stage on each destination's filesystem. Undo earlier writes on failure.
     with ExitStack() as dirs, ExitStack() as temporary, ExitStack() as undo:
@@ -131,7 +170,8 @@ def publish(changes):
                 raise OSError(f"Staging failed: {path}")
             staged[path] = stage
         for path, stage in staged.items():
-            old, _ = changes[path]
+            old, published = changes[path]
+            restore = None
             if old is not None:
                 fd, name = mkstemp(dir=path.parent, prefix=path.name + ".bak.")
                 with os.fdopen(fd, "wb") as stream:
@@ -143,10 +183,7 @@ def publish(changes):
             if read_target(path) != old:
                 raise ValueError(f"Destination changed before publication: {path}")
             stage.replace(path)
-            if old is None:
-                undo.callback(path.unlink)
-            else:
-                undo.callback(restore.replace, path)
+            undo.callback(rollback, path, published, restore)
         undo.pop_all()
         dirs.pop_all()
     print("Installed XpliCode.")
