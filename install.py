@@ -47,7 +47,7 @@ def plan(keys, project=None, custom=None):
     if not sep or b"name: xplicode" not in header.splitlines() or not body.strip().startswith(b"# XpliCode\n"):
         raise ValueError("Incomplete skill.")
     guidance = (START + b"\n" + body.strip() + b"\n" + END + b"\n").replace(
-        b"# XpliCode\n", b"# XpliCode\n\nApply this guidance to coding, debugging and software design. "
+        b"# XpliCode\n", b"# XpliCode\n\nApply this guidance to coding, debugging, code review and software design. "
         b"Answer unrelated requests normally.\n", 1)
     changes = {}
     destinations = set()

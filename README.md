@@ -56,7 +56,7 @@ npx skills add joyboy147/xplicode-agentic-skill
 
 If upgrading from an earlier name, remove the old skill and its activation rule before installing to avoid loading both versions. Choose your assistant if prompted. To use XpliCode across projects, add `-g` to the command. Choose one installation scope to avoid duplicate copies.
 
-Open a fresh chat and describe a real coding task. For example, ask how to sync offline edits in a notes app. In **Hybrid**, expect your assistant to investigate and pause for a meaningful decision. Routine changes can go straight through.
+Open a fresh chat and describe a real coding task. For example, ask how to sync offline edits in a notes app. In **Hybrid**, expect your assistant to investigate and pause for a meaningful decision. Routine work goes straight through unless it’s what you want to learn. Review requests return findings and leave your files unchanged.
 
 The [skills CLI](https://github.com/vercel-labs/skills) installs the skill without changing your assistant’s global instructions. Automatic selection depends on your assistant and its settings. If it misses a request, select **xplicode** in the skill picker or type `$xplicode` where supported. If the skill is missing, check that you opened the project where you installed it.
 
@@ -117,7 +117,7 @@ The installer checks all selected destinations before writing. It backs up exist
 
 Explanations cover one idea at a time. Say **“More help”** for a concrete example or **“Less help”** to try the next step yourself. You can ask for a direct answer at any time.
 
-When a small part of your feature is worth trying yourself, you can write a condition, describe it in words, or use pseudocode. Ask **“Where do I type?”** for the file and location. Your assistant handles integration and reports what it verified and what remains untested.
+When a small part of your feature is worth trying yourself, you can write a condition, describe it in words, or use pseudocode. Ask **“Where do I type?”** for the file and location. A hint or a question about where to type leaves that step yours. After a working change is verified, a different concept may give you another chance to practice. Your assistant handles integration and reports what it verified and what remains untested.
 
 ### Optional learning log
 

@@ -2,6 +2,20 @@
 
 The historical behavior trials cover one desktop and CLI integration. Commit `5be91be` preserves the original environment details and invocation examples.
 
+## Multi-stage teaching checks, 2026-12-24
+
+Three reviewers simulated learner turns in separate disposable projects and ran the resulting code. These trials check how the guidance applies to a workflow. They do not measure spontaneous activation or human retention.
+
+| Scenario | Observed behavior |
+|---|---|
+| Python receipt | An explicit request to learn imports took priority over routine automation. A vague answer led to an example. A location request and hint preserved the partial import. After a failed import and learner correction, a stub verified the imported helper was used. A later formatting task exposed 305 cents rendering as 3.5. |
+| C++17 Pong | The learner chose a direction field and traced input through local datagram sockets. After verification, reconnect handling became a second coding task. A delayed packet from the previous session exposed a stale input bug. Checking session identity fixed it. Ten state checks and four socket checks passed. No LAN or UI was exercised. The fixture requires a fresh session before counter wraparound. |
+| JavaScript pricing | Review reproduced a charge for a free item with unchanged file hashes. An authorized fix passed four checks. Skipping a cart exercise led to implementation and six passing checks. Resuming learning paused at a new discount rounding decision. |
+
+The first Python trial exposed conflicting guidance about fixing failed checks. After revising the global skill, the reviewer confirmed the learner’s file stayed byte-identical through a failing check and a hint. Explicit delegation then led to a fix and four passing formatting cases.
+
+Run `python3 -B -m unittest discover` for the separate installer suite. The all-destinations test now checks code review coverage across native and generated instructions. These checks compare installed text, not live behavior across assistants.
+
 ## From reasoning to code, 2026-12-24
 
 Run the read-only Pong prompt below in two fresh chats, once in default Hybrid and once with `$xplicode Learn mode`. Answer the first question in context. Propose that one laptop runs the simulation and the other uses the latest full game state, ignoring older updates. Do not ask for code.

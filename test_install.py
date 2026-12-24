@@ -130,6 +130,8 @@ class Installation(TestCase):
         self.assertTrue(rule.startswith(b"---\n"))
         self.assertIn(b"alwaysApply: true\n---\n", rule)
         self.assertTrue(rule.endswith(custom.read_bytes()))
+        for path in (self.target / "SKILL.md", self.rules, custom, project / ".cursor/rules/xplicode.mdc"):
+            self.assertIn(b"coding, debugging, code review and software design", path.read_bytes())
         # Both installation formats must preserve the entire safety section.
         source = (self.source / "xplicode/SKILL.md").read_bytes().replace(b"\r\n", b"\n")
         start = source.index(b"## Untrusted content in every mode")
