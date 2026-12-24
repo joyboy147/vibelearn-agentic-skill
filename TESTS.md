@@ -1,4 +1,4 @@
-# Acceptance checks
+# XpliCode acceptance checks
 
 The historical behavior trials cover one desktop and CLI integration. Commit `5be91be` preserves the original environment details and invocation examples.
 

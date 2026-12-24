@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title">
-  <title id="title">XpliCode — Build it with AI. Explain it yourself.</title>
+  <title id="title">XpliCode — Learn to build, while you build.</title>
   <filter id="grain" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/>
     <feColorMatrix type="saturate" values="0"/>
@@ -9,6 +9,6 @@
   <rect width="1200" height="300" rx="12" filter="url(#grain)" opacity=".13"/>
   <g font-family="DejaVu Sans, sans-serif" text-anchor="middle" fill="#ffffff">
     <text x="600" y="155" font-size="92" font-weight="bold" letter-spacing="-5">Xpli<tspan fill="#59dafa">Code</tspan></text>
-    <text x="600" y="213" font-size="29">Build it with AI. Explain it yourself.</text>
+    <text x="600" y="213" font-size="29">Learn to build, while you build.</text>
   </g>
 </svg>

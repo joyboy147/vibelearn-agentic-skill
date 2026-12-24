@@ -2,7 +2,7 @@
 
 ## 1. Context and goal
 
-AI-assisted coding lets developers ship projects without necessarily understanding them. The owner has experienced this personally: AI implements features while the owner disengages. The goal is to preserve the speed of AI coding while developing independent engineering, debugging and reasoning skills.
+XpliCode helps people learn while building software with AI. The goal is for learners to describe a solution in their own words or pseudocode, explain why it works, and gradually make and test changes independently.
 
 This is a personal learning tool, not a commercial product. Keep the core guidance in a reusable Markdown skill for AI coding assistants. Isolate platform-specific setup from the teaching workflow. The owner knows C++ and Python and can solve DSA problems, but wants to improve at larger projects. Do not assume expertise in unfamiliar frameworks.
 

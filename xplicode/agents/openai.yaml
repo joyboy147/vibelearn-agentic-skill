@@ -1,6 +1,6 @@
 interface:
   display_name: "XpliCode"
-  short_description: "Practice coding in Learn, Hybrid or Build mode"
+  short_description: "Learn programming as you build projects with AI"
 
 policy:
   allow_implicit_invocation: true

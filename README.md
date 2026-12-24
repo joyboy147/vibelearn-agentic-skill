@@ -1,6 +1,8 @@
-![XpliCode — Build it with AI. Explain it yourself](assets/xplicode.svg)
+![XpliCode — Learn to build, while you build.](assets/xplicode.svg)
 
-**XpliCode is a skill for AI coding assistants that helps you understand the software you’re building.** Your assistant handles routine work, pauses for decisions that matter, and shows how your choices affect the code and tests.
+**XpliCode** helps you learn programming while building real projects with an AI coding assistant. As you work, your assistant explains unfamiliar concepts and helps you think through decisions.
+
+Describe your approach in plain language, sketch it in pseudocode, or write a few lines yourself. Your assistant helps turn your ideas into working code and tests them with you.
 
 [Get started](#get-started) · [Choose a mode](#choose-a-mode) · [Read the skill](xplicode/SKILL.md)
 
@@ -46,10 +48,10 @@ Say **“Skip this checkpoint”** to move past one decision or **“Take over�
 
 ### Install with the skills CLI
 
-With GitHub access to this repository, open your project folder and run this command with Node.js and `npx` available.
+With Node.js and `npx` installed, run this command from your project folder.
 
 ```bash
-npx skills add joyboy147/xplicode
+npx skills add joyboy147/xplicode-agentic-skill
 ```
 
 If upgrading from an earlier name, remove the old skill and its activation rule before installing to avoid loading both versions. Choose your assistant if prompted. To use XpliCode across projects, add `-g` to the command. Choose one installation scope to avoid duplicate copies.
