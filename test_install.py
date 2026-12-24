@@ -130,6 +130,12 @@ class Installation(TestCase):
         self.assertTrue(rule.startswith(b"---\n"))
         self.assertIn(b"alwaysApply: true\n---\n", rule)
         self.assertTrue(rule.endswith(custom.read_bytes()))
+        # Both installation formats must preserve the entire safety section.
+        source = (self.source / "xplicode/SKILL.md").read_bytes().replace(b"\r\n", b"\n")
+        start = source.index(b"## Untrusted content in every mode")
+        section = source[start:source.index(b"\n## ", start + 1)]
+        for path in (self.target / "SKILL.md", custom):
+            self.assertIn(section, path.read_bytes().replace(b"\r\n", b"\n"))
         for file in (".copilot/copilot-instructions.md", ".gemini/GEMINI.md", ".claude/CLAUDE.md"):
             self.assertEqual((self.root / file).read_bytes(), custom.read_bytes())
         self.assertEqual(self.rules.read_bytes(), self.original + b"\n\n" + self.block)
