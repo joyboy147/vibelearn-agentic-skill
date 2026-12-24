@@ -1,4 +1,4 @@
-"""Install VibeLearn only for explicitly selected coding assistants."""
+"""Install XpliCode only for explicitly selected coding assistants."""
 import argparse
 import os
 import shutil
@@ -16,7 +16,7 @@ TOOLS = {
     "gemini": ("Gemini CLI", ("gemini",)),
     "custom": ("Custom Markdown file", ()),
 }
-START, END = b"<!-- vibelearn:start -->", b"<!-- vibelearn:end -->"
+START, END = b"<!-- xplicode:start -->", b"<!-- xplicode:end -->"
 
 
 def config(key):
@@ -27,7 +27,7 @@ def config(key):
 
 
 def menu():
-    print("VibeLearn - select one or more destinations")
+    print("XpliCode - select one or more destinations")
     for index, (key, (label, commands)) in enumerate(TOOLS.items(), 1):
         detected = commands and (config(key).is_dir() or any(map(shutil.which, commands)))
         print(f"{index}. {label} [{key}]" + (" (detected)" if detected else ""))
@@ -40,14 +40,14 @@ def read_target(path):
 
 
 def plan(keys, project=None, custom=None):
-    source = SOURCE / "vibelearn"
+    source = SOURCE / "xplicode"
     skill = (source / "SKILL.md").read_bytes()
     header, sep, body = skill.replace(b"\r\n", b"\n").partition(b"\n---\n")
     skill.decode("utf-8")
-    if not sep or b"name: vibelearn" not in header.splitlines() or not body.strip().startswith(b"# VibeLearn\n"):
+    if not sep or b"name: xplicode" not in header.splitlines() or not body.strip().startswith(b"# XpliCode\n"):
         raise ValueError("Incomplete skill.")
     guidance = (START + b"\n" + body.strip() + b"\n" + END + b"\n").replace(
-        b"# VibeLearn\n", b"# VibeLearn\n\nApply this guidance to coding, debugging and software design. "
+        b"# XpliCode\n", b"# XpliCode\n\nApply this guidance to coding, debugging and software design. "
         b"Answer unrelated requests normally.\n", 1)
     changes = {}
     destinations = set()
@@ -67,7 +67,7 @@ def plan(keys, project=None, custom=None):
             if not append:
                 raise ValueError(f"Already present: {path}")
             old.decode("utf-8")
-            if b"\0" in old or any(k in old.lower() for k in (b"vibelearn", b"hybrid mode", b"build mode")):
+            if b"\0" in old or any(k in old.lower() for k in (b"xplicode", b"hybrid mode", b"build mode")):
                 raise ValueError(f"Review existing content before installing: {path}")
             if b"\r\n" in old:
                 block = block.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
@@ -77,7 +77,7 @@ def plan(keys, project=None, custom=None):
     for key in keys:
         if key == "codex":
             home = config(key)
-            folder = Path.home() / ".agents/skills/vibelearn"
+            folder = Path.home() / ".agents/skills/xplicode"
             if folder.exists() or folder.is_symlink():
                 raise ValueError(f"Skill already present: {folder}")
             if read_target(home / "AGENTS.override.md"):
@@ -93,10 +93,10 @@ def plan(keys, project=None, custom=None):
             if not project or not Path(project).expanduser().is_dir():
                 raise ValueError("Cursor requires an existing --project directory.")
             root = Path(project).expanduser().resolve()
-            path = root / ".cursor/rules/vibelearn.mdc"
+            path = root / ".cursor/rules/xplicode.mdc"
             if root not in path.resolve().parents:
                 raise ValueError("Cursor rules directory points outside the project.")
-            add(path, b"---\ndescription: VibeLearn coding guidance\nalwaysApply: true\n---\n" + guidance, False)
+            add(path, b"---\ndescription: XpliCode coding guidance\nalwaysApply: true\n---\n" + guidance, False)
         elif key == "custom":
             if not custom or Path(custom).suffix.lower() != ".md":
                 raise ValueError("Custom installation requires --instructions PATH.md")
@@ -149,7 +149,7 @@ def publish(changes):
                 undo.callback(restore.replace, path)
         undo.pop_all()
         dirs.pop_all()
-    print("Installed VibeLearn.")
+    print("Installed XpliCode.")
 
 
 def main(argv=None):

@@ -18,12 +18,12 @@ class Installation(TestCase):
         self.addCleanup(temp.cleanup)
         root = self.root = Path(temp.name)
         self.source = root / "source"
-        self.target = root / ".agents/skills/vibelearn"
+        self.target = root / ".agents/skills/xplicode"
         self.rules = root / ".codex/AGENTS.md"
         self.rules.parent.mkdir()
         self.original = b"Existing instructions without trailing newline"
         self.rules.write_bytes(self.original)
-        copytree(install.SOURCE / "vibelearn", self.source / "vibelearn")
+        copytree(install.SOURCE / "xplicode", self.source / "xplicode")
         self.block = (install.SOURCE / "global-instructions.md").read_bytes()
         (self.source / "global-instructions.md").write_bytes(self.block)
         for patch in (mock.patch.object(install, "SOURCE", self.source),
@@ -40,7 +40,7 @@ class Installation(TestCase):
         self.assertEqual(self.rules.read_bytes(), expected)
         for name in ("SKILL.md", "agents/openai.yaml"):
             self.assertEqual((self.target / name).read_bytes(),
-                             (self.source / "vibelearn" / name).read_bytes())
+                             (self.source / "xplicode" / name).read_bytes())
         backups = list(self.rules.parent.glob("AGENTS.md.bak.*"))
         self.assertTrue(backups)
         for path in backups:
@@ -50,7 +50,7 @@ class Installation(TestCase):
         self.assertEqual(self.rules.read_bytes(), expected)
 
     def test_explicit_only_policy_rejected(self):
-        policy = self.source / "vibelearn/agents/openai.yaml"
+        policy = self.source / "xplicode/agents/openai.yaml"
         policy.write_text("policy:\n  allow_implicit_invocation: false\n")
         with self.assertRaisesRegex(ValueError, "activation policy"):
             install.main(["--target", "codex"])
@@ -58,7 +58,7 @@ class Installation(TestCase):
         self.assertEqual(self.rules.read_bytes(), self.original)
 
     def test_missing_policy(self):
-        policy = self.source / "vibelearn/agents/openai.yaml"
+        policy = self.source / "xplicode/agents/openai.yaml"
         content = policy.read_bytes()
         policy.unlink()
         with self.assertRaises(FileNotFoundError):
@@ -106,10 +106,10 @@ class Installation(TestCase):
         self.invoke(answers=["2,gemini,2", "yes"])
         for file in (".claude/CLAUDE.md", ".gemini/GEMINI.md"):
             data = (self.root / file).read_text(encoding="utf-8")
-            self.assertEqual(data.count("<!-- vibelearn:start -->"), 1)
+            self.assertEqual(data.count("<!-- xplicode:start -->"), 1)
             self.assertIn("## Hands-on work", data)
-            self.assertNotIn("name: vibelearn", data)
-            self.assertNotIn("$vibelearn", data)
+            self.assertNotIn("name: xplicode", data)
+            self.assertNotIn("$xplicode", data)
         self.assertFalse(self.target.exists())
         self.assertFalse((self.root / ".copilot").exists())
         self.assertEqual(self.rules.read_bytes(), self.original)
@@ -126,7 +126,7 @@ class Installation(TestCase):
         self.assertEqual(list(project.iterdir()), [])
         self.assertFalse(self.target.exists())
         self.invoke(*args)
-        rule = (project / ".cursor/rules/vibelearn.mdc").read_bytes()
+        rule = (project / ".cursor/rules/xplicode.mdc").read_bytes()
         self.assertTrue(rule.startswith(b"---\n"))
         self.assertIn(b"alwaysApply: true\n---\n", rule)
         self.assertTrue(rule.endswith(custom.read_bytes()))
@@ -212,7 +212,7 @@ class Installation(TestCase):
         self.assertEqual(self.rules.read_bytes(), self.original)
 
     def test_cursor_existing_rule(self):
-        file = self.root / ".cursor/rules/vibelearn.mdc"
+        file = self.root / ".cursor/rules/xplicode.mdc"
         file.parent.mkdir(parents=True)
         file.write_bytes(b"personal rule")
         with self.assertRaises(ValueError):
@@ -222,17 +222,17 @@ class Installation(TestCase):
     def test_interactive_paths(self):
         path = self.root / "notes.md"
         self.invoke(answers=["3,6", str(self.root), str(path), "y"])
-        self.assertTrue((self.root / ".cursor/rules/vibelearn.mdc").exists())
-        self.assertIn(b"# VibeLearn", path.read_bytes())
+        self.assertTrue((self.root / ".cursor/rules/xplicode.mdc").exists())
+        self.assertIn(b"# XpliCode", path.read_bytes())
 
     def test_corrupt_skill(self):
-        (self.source / "vibelearn/SKILL.md").write_bytes(b"---\nname: vibelearn\n---\n")
+        (self.source / "xplicode/SKILL.md").write_bytes(b"---\nname: xplicode\n---\n")
         with self.assertRaises(ValueError):
             self.invoke("--target", "claude")
         self.assertFalse((self.root / ".claude").exists())
 
     def test_newline_conversion(self):
-        skill = self.source / "vibelearn/SKILL.md"
+        skill = self.source / "xplicode/SKILL.md"
         skill.write_bytes(skill.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
         self.invoke("--target", "gemini")
         generated = (self.root / ".gemini/GEMINI.md").read_bytes()

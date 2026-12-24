@@ -1,4 +1,4 @@
-# VibeLearn — Implementation specification
+# XpliCode — Implementation specification
 
 ## 1. Context and goal
 
@@ -8,7 +8,7 @@ This is a personal learning tool, not a commercial product. Keep the core guidan
 
 ## 2. Deliverables
 
-- A reusable `vibelearn` skill with a valid `SKILL.md` and optional concise reference files.
+- A reusable `xplicode` skill with a valid `SKILL.md` and optional concise reference files.
 - User-level instructions that make the skill the default for coding tasks.
 - A project-local `LEARNING.md` template and lightweight progress workflow.
 - A README covering installation, usage, modes, disabling, and uninstalling.
@@ -18,7 +18,7 @@ This is a personal learning tool, not a commercial product. Keep the core guidan
 
 Check the target assistant’s version, supported instruction formats and current documentation before choosing paths or activation syntax. Prefer user-level installation for cross-project use when supported. If the assistant supports only custom instructions, explain how to apply the Markdown guidance manually. Verify each integration separately.
 
-Preserve existing instructions. Add a clearly marked VibeLearn section rather than replacing the file. Back up existing files before editing. Ask before overwriting unrelated configuration or resolving conflicting instructions. Do not install dependencies or use paid APIs. Do not modify the assistant’s internals.
+Preserve existing instructions. Add a clearly marked XpliCode section rather than replacing the file. Back up existing files before editing. Ask before overwriting unrelated configuration or resolving conflicting instructions. Do not install dependencies or use paid APIs. Do not modify the assistant’s internals.
 
 ## 4. Modes
 
@@ -48,7 +48,7 @@ A checkpoint is a genuine interaction: wait for the user's response before makin
 ### Reverse Copilot
 Ask the user to explain the intended logic, data flow or architecture in words. Translate that into code. If their design is flawed, discuss the flaw rather than silently substituting a different design.
 
-### VibeLearn checkpoints
+### XpliCode checkpoints
 Use checkpoints for architecture, state management, algorithms, API contracts, concurrency, security boundaries, unfamiliar concepts and consequential tradeoffs. Do not interrupt for formatting, boilerplate, imports, simple renames or routine test execution. In Hybrid mode, aim for one checkpoint per meaningful decision, not per file or function.
 
 ### Predict & Build
@@ -107,7 +107,7 @@ After meaningful changes, connect the relevant finished code to a real input. In
 
 Install a concise equivalent of the following, adapted to the target assistant’s activation syntax.
 
-> For coding, debugging and software design tasks, use the VibeLearn skill by default in Hybrid mode. Respect explicit mode switches and skip requests. For non-coding tasks, answer normally. Keep explanations concise. Follow higher-priority instructions and project constraints. If the skill is unavailable, disclose that and use its basic learning principles where feasible.
+> For coding, debugging and software design tasks, use the XpliCode skill by default in Hybrid mode. Respect explicit mode switches and skip requests. For non-coding tasks, answer normally. Keep explanations concise. Follow higher-priority instructions and project constraints. If the skill is unavailable, disclose that and use its basic learning principles where feasible.
 
 A skill is guidance, not a hard enforcement mechanism. Do not promise perfect automatic activation. Verify behavior in fresh sessions and across projects.
 

@@ -1,8 +1,8 @@
-![VibeLearn — Learn as you build with AI](assets/vibelearn.svg)
+![XpliCode — Build it with AI. Explain it yourself](assets/xplicode.svg)
 
-**VibeLearn is a skill for AI coding assistants that helps you understand the software you’re building.** Your assistant handles routine work, pauses for decisions that matter, and shows how your choices affect the code and tests.
+**XpliCode is a skill for AI coding assistants that helps you understand the software you’re building.** Your assistant handles routine work, pauses for decisions that matter, and shows how your choices affect the code and tests.
 
-[Get started](#get-started) · [Choose a mode](#choose-a-mode) · [Read the skill](vibelearn/SKILL.md)
+[Get started](#get-started) · [Choose a mode](#choose-a-mode) · [Read the skill](xplicode/SKILL.md)
 
 ## How it works
 
@@ -46,17 +46,17 @@ Say **“Skip this checkpoint”** to move past one decision or **“Take over�
 
 ### Install with the skills CLI
 
-From your project folder, run this command with Node.js and `npx` available.
+With GitHub access to this repository, open your project folder and run this command with Node.js and `npx` available.
 
 ```bash
-npx skills add joyboy147/vibelearn-agentic-skill
+npx skills add joyboy147/xplicode
 ```
 
-Choose your assistant if prompted. To use VibeLearn across projects, add `-g` to the command. Choose one installation scope to avoid duplicate copies.
+If upgrading from an earlier name, remove the old skill and its activation rule before installing to avoid loading both versions. Choose your assistant if prompted. To use XpliCode across projects, add `-g` to the command. Choose one installation scope to avoid duplicate copies.
 
 Open a fresh chat and describe a real coding task. For example, ask how to sync offline edits in a notes app. In **Hybrid**, expect your assistant to investigate and pause for a meaningful decision. Routine changes can go straight through.
 
-The [skills CLI](https://github.com/vercel-labs/skills) installs the skill without changing your assistant’s global instructions. Automatic selection depends on your assistant and its settings. If it misses a request, select **vibelearn** in the skill picker or type `$vibelearn` where supported. If the skill is missing, check that you opened the project where you installed it.
+The [skills CLI](https://github.com/vercel-labs/skills) installs the skill without changing your assistant’s global instructions. Automatic selection depends on your assistant and its settings. If it misses a request, select **xplicode** in the skill picker or type `$xplicode` where supported. If the skill is missing, check that you opened the project where you installed it.
 
 ### Alternative Python installer
 
@@ -81,14 +81,14 @@ Detection checks commands on your search path and common configuration folders. 
 
 | Destination | Scope | What changes |
 |---|---|---|
-| Native skill (option 1) | User | Installs `~/.agents/skills/vibelearn/` and adds a marked [activation rule](global-instructions.md) to the assistant’s global `AGENTS.md`. |
+| Native skill (option 1) | User | Installs `~/.agents/skills/xplicode/` and adds a marked [activation rule](global-instructions.md) to the assistant’s global `AGENTS.md`. |
 | [Claude Code](https://code.claude.com/docs/en/memory) | User | Appends guidance to `~/.claude/CLAUDE.md`, respecting `CLAUDE_CONFIG_DIR`. |
-| [Cursor](https://cursor.com/docs/context/rules) | Project | Creates `.cursor/rules/vibelearn.mdc` in the selected project as an always-applied rule. This file can be shared through version control. |
+| [Cursor](https://cursor.com/docs/context/rules) | Project | Creates `.cursor/rules/xplicode.mdc` in the selected project as an always-applied rule. This file can be shared through version control. |
 | [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) | User | Appends guidance to `~/.copilot/copilot-instructions.md`. |
 | [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/) | User | Appends guidance to `~/.gemini/GEMINI.md` for the default context filename. |
 | Custom | Your choice | Writes the same guidance to a UTF-8 `.md` file you supply. Choose a file your assistant actually loads. |
 
-The menu identifies the native integration by name. The other targets embed the [core instructions](vibelearn/SKILL.md) directly, so they do not depend on a skill picker or a particular invocation command. If you only want to try VibeLearn in one chat, paste the instructions below the skill metadata instead.
+The menu identifies the native integration by name. The other targets embed the [core instructions](xplicode/SKILL.md) directly, so they do not depend on a skill picker or a particular invocation command. If you only want to try XpliCode in one chat, paste the instructions below the skill metadata instead.
 
 ### Preview or automate installation
 
@@ -101,11 +101,11 @@ python3 install.py --target cursor --project "./my project" --dry-run
 python3 install.py --target custom --instructions "./assistant-rules.md" --dry-run
 ```
 
-Remove `--dry-run` to apply the selection. If you already have VibeLearn installed for one assistant, select only the new destinations.
+Remove `--dry-run` to apply the selection. If you already have XpliCode installed for one assistant, select only the new destinations.
 
 ### Verify and troubleshoot
 
-If VibeLearn doesn’t activate, check the assistant’s instruction settings, project scope and overrides. File installation and activation are separate checks.
+If XpliCode doesn’t activate, check the assistant’s instruction settings, project scope and overrides. File installation and activation are separate checks.
 
 The installer checks all selected destinations before writing. It backs up existing instruction files alongside the originals and prints the backup paths. It stops on duplicate installations, conflicting mode instructions or linked destination files. Review conflicts before retrying. If a write fails, the installer attempts to restore earlier changes. After an abrupt interruption, inspect the printed paths and backups before retrying.
 
@@ -121,22 +121,22 @@ When a small part of your feature is worth trying yourself, you can write a cond
 
 Say **“You may update LEARNING.md in this project”** to keep a [project log](LEARNING.md). It records what you did and what help you received. In the notes example, you designed the conflict rule and the assistant wrote the function.
 
-When a later change calls for the same idea, your assistant can give you room to apply it before offering a hint. Say **“Keep notes in chat”** or **“Ignore history”** at any time. VibeLearn never automatically commits or publishes your log.
+When a later change calls for the same idea, your assistant can give you room to apply it before offering a hint. Say **“Keep notes in chat”** or **“Ignore history”** at any time. XpliCode never automatically commits or publishes your log.
 
 ## Disable or uninstall
 
-Switch to **Build mode** to skip teaching checkpoints in the current chat. For a persistent change, remove VibeLearn from the custom instructions or skill settings where you enabled it.
+Switch to **Build mode** to skip teaching checkpoints in the current chat. For a persistent change, remove XpliCode from the custom instructions or skill settings where you enabled it.
 
-**Skills CLI** — Run `npx skills remove vibelearn` in the original project, or `npx skills remove vibelearn -g` for a global install.
+**Skills CLI** — Run `npx skills remove xplicode` in the original project, or `npx skills remove xplicode -g` for a global install.
 
 **Python installer** — Back up the affected files before removing the installation.
 
-- **Instruction files** — remove only the section from `<!-- vibelearn:start -->` through `<!-- vibelearn:end -->`. Leave other instructions intact.
-- **Native skill** — remove the marked activation rule and move `~/.agents/skills/vibelearn/` outside the skills directory to uninstall it.
-- **Cursor** — move the generated `.cursor/rules/vibelearn.mdc` out of the rules folder after checking for later edits.
+- **Instruction files** — remove only the section from `<!-- xplicode:start -->` through `<!-- xplicode:end -->`. Leave other instructions intact.
+- **Native skill** — remove the marked activation rule and move `~/.agents/skills/xplicode/` outside the skills directory to uninstall it.
+- **Cursor** — move the generated `.cursor/rules/xplicode.mdc` out of the rules folder after checking for later edits.
 
 Keep your learning log. Restore a backup only if it will not overwrite later changes. See [test scenarios and results](TESTS.md) for verification details and limitations.
 
 ## License
 
-VibeLearn is available under the [MIT License](LICENSE).
+XpliCode is available under the [MIT License](LICENSE).

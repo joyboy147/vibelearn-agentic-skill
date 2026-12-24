@@ -1,5 +1,5 @@
 interface:
-  display_name: "VibeLearn"
+  display_name: "XpliCode"
   short_description: "Practice coding in Learn, Hybrid or Build mode"
 
 policy:

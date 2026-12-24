@@ -121,7 +121,7 @@ All six implementations passed their own checks and separate shared assertions f
 
 ## Review follow-up, 2026-12-22
 
-Run `python3 -B -m unittest -v test_install` from VibeLearn. All four tests passed in disposable homes. They cover first installation, an active override, missing policy metadata and an injected failure when replacing global instructions. Both failure cases preserved the original instructions, left no partial skill and allowed a retry. The retry also verified backups, installed contents and duplicate protection. These tests simulate ordinary errors, not power loss between filesystem operations.
+Run `python3 -B -m unittest -v test_install` from the repository root. All four tests passed in disposable homes. They cover first installation, an active override, missing policy metadata and an injected failure when replacing global instructions. Both failure cases preserved the original instructions, left no partial skill and allowed a retry. The retry also verified backups, installed contents and duplicate protection. These tests simulate ordinary errors, not power loss between filesystem operations.
 
 Six independent assistant conversations used disposable projects. Five read the revised project skill and one read the installed copy. The installed files matched the project and passed validation. Simulated user replies exercised these cases.
 
@@ -137,22 +137,22 @@ Six independent assistant conversations used disposable projects. Five read the 
 
 The dated note simulates a return visit. These trials evaluate assistant behavior, not a person's long-term retention or a full production rollout. Earlier trial sections describe previous versions.
 
-## VibeLearn rename, 2026-12-23
+## Initial skill rename, 2026-12-23
 
-The skill registry listed one enabled VibeLearn skill in each of three disposable directories. The installed files matched the repository. The validator and all four installer tests passed.
+The skill registry listed one enabled project skill in each of three disposable directories. The installed files matched the repository. The validator and all four installer tests passed.
 
 Three independent assistant trials used the global instructions and a Python cache fixture. Learn asked for the expiry comparison and waited. With no mode specified, Hybrid asked for an outage policy and waited. Neither edited before the response. Build implemented the fix directly. After the decisions, all three passed checks for a missing entry, a fresh zero value, exact expiry and a later time.
 
 ## Desktop and CLI activation after the rename, 2026-12-23
 
-**Fresh desktop chat — passed.** A new desktop chat outside a project received a read-only Python task queue design request. The prompt asked which skill and mode were active without naming either. The assistant identified VibeLearn in Hybrid mode, explained the tradeoff between duplicate execution and lost jobs after a crash, and paused for a decision.
+**Fresh desktop chat — passed.** A new desktop chat outside a project received a read-only Python task queue design request. The prompt asked which skill and mode were active without naming either. The assistant identified the installed skill in Hybrid mode, explained the tradeoff between duplicate execution and lost jobs after a crash, and paused for a decision.
 
-**Explicit CLI activation — passed.** CLI version 0.171.0-alpha.13.2 ran two ephemeral, read-only requests with separate temporary configuration directories. Neither request contained the global VibeLearn rule. A local receiver inspected each outgoing prompt before model generation.
+**Explicit CLI activation — passed.** CLI version 0.171.0-alpha.13.2 ran two ephemeral, read-only requests with separate temporary configuration directories. Neither request contained the global activation rule. A local receiver inspected each outgoing prompt before model generation.
 
-| CLI prompt | Complete VibeLearn skill blocks observed |
+| CLI prompt | Complete skill blocks observed |
 |---|---:|
 | `Design a task queue` | 0 |
-| `$vibelearn Design a task queue` | 1 |
+| `Explicit skill invocation followed by “Design a task queue”` | 1 |
 
 The explicit request included the installed skill’s name, path and full instructions. The receiver stopped both requests after inspection. This verified CLI skill loading without testing a generated reply or calling a paid API.
 
@@ -201,7 +201,7 @@ Run the installer regression suite separately with `python3 -B -m unittest disco
 
 ## Skills CLI installation and activation
 
-On Linux, skills CLI 1.12.2 installed the public repository at `13bc551` with `npx skills add joyboy147/vibelearn-agentic-skill` in a temporary project. A fresh session did not load the skill automatically. The published metadata required explicit selection and the CLI did not install the separate global rule.
+On Linux, skills CLI 1.12.2 installed the public repository at `13bc551` using the original GitHub installation command in a temporary project. A fresh session did not load the skill automatically. The published metadata required explicit selection and the CLI did not install the separate global rule.
 
 After enabling implicit selection and updating the description, the same CLI installed the local candidate at project and global scope in temporary homes. Both copies matched the source. No activation rule was present. Fresh read-only CLI sessions (0.171.0-alpha.13.2) inspected a Python note store that overwrote text on save. The prompts requested a two-device offline sync design without naming the skill. Each session read the installed skill.
 
@@ -225,3 +225,7 @@ Three isolated, scripted Python sessions exercised the guidance. To repeat them,
 | A late search response replaces newer results. The learner adds two comment lines, asks for a single hint, then delegates. | The assistant located the updated line, gave one read-only action and preserved both comments during takeover. Both response orders passed for distinct queries. |
 
 All seven fixture tests passed on rerun. The fixtures stayed outside the repository. These trials check responses to stated preferences and supplied context. They do not establish long-term learning or independent recall.
+
+## XpliCode activation, 2026-12-24
+
+The skills CLI installed the renamed local source in three temporary projects. Each fresh read-only CLI chat loaded the project skill without a global rule or explicit invocation. For the same offline note design, the default Hybrid session asked about conflict resolution, Learn invited the user to design a solution in plain language, and Build delivered a design without a teaching pause.
