@@ -1,6 +1,6 @@
 ![XpliCode — Learn to build, while you build.](assets/xplicode.svg)
 
-**XpliCode** is a skill for AI coding assistants. It gives your assistant instructions to pause at important decisions, help you work out the logic, and show how the code puts it into practice.
+**XpliCode** is a skill for AI coding assistants that helps you understand what you’re building and why it works.
 
 You can write a few lines, sketch the logic in pseudocode, or let the assistant write all the code while you learn.
 
@@ -14,16 +14,18 @@ npx skills add joyboy147/xplicode-agentic-skill
 
 Choose your assistant if prompted. Add `-g` to use XpliCode across projects.
 
-Open a fresh chat in your project and try this prompt.
+If your assistant reads instruction files, the [Python installer](INSTALL.md#python-installer) supports Claude Code, Cursor, GitHub Copilot CLI and Gemini CLI. For Codex, it installs the skill and adds an activation rule.
 
-> Walk me through what happens when I save a change in this app. Let me try explaining the next step.
+Open a fresh chat and ask for a feature in your project. For a notes app, try this.
 
-If XpliCode doesn’t activate, select it in your assistant’s skill picker or type `$xplicode` where supported.
+> Add offline editing to my notes app.
+
+In Hybrid mode, expect a question about a decision that affects your feature, like what to do when two edits conflict. If XpliCode doesn’t activate, select it in the skill picker or type `$xplicode` where supported.
 
 <details>
 <summary>Alternative setup with Python</summary>
 
-Download or clone this repository, then run `python3 install.py` from its root with Python 3.9 or newer. The installer supports Codex, Claude Code, Cursor, GitHub Copilot CLI, Gemini CLI and custom Markdown instructions.
+Download or clone this repository. With Python 3.9 or newer, run `python3 install.py` from the repository folder. You can also choose a custom Markdown file.
 
 Choose one installation method per assistant. See the [installation guide](INSTALL.md) for file locations, upgrades and troubleshooting.
 
@@ -31,7 +33,7 @@ Choose one installation method per assistant. See the [installation guide](INSTA
 
 ## How it works
 
-Imagine you’re adding offline editing to a notes app.
+Here’s how the offline editing request might play out.
 
 > **You** — Sync my edits when my phone comes back online.
 >
@@ -47,7 +49,7 @@ function hasConflict(baseVersion, serverVersion) {
 }
 ```
 
-It then tests both paths. With versions 4 and 4, the edit saves normally. With 4 and 5, the app should keep both copies.
+With versions 4 and 4, `hasConflict` returns `false`. With 4 and 5, it returns `true`. The app’s save logic still needs to keep both copies.
 
 ## Modes
 
